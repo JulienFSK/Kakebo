@@ -445,7 +445,7 @@ function clearTransactionFilters(){document.querySelectorAll('.txFilterPanel.ope
 function changeTransactionCategory(id,newCategory){let t=data.transactions.find(x=>String(x.id)===String(id));if(!t)return;if(t.linkedDebtId){if(newCategory==='Mouvement de dette'){t.category=newCategory;save();return;}let valid=data.categories.some(c=>c.type===(Number(t.amount)>=0?'income':'expense')&&c.name===newCategory);if(!valid)return;undoLinkedDebtTx(t);delete t.linkedDebtId;t.category=newCategory;save();return;}let valid=t.transfer?(newCategory==='Transfert entre comptes'||data.categories.some(c=>c.type==='expense'&&c.name===newCategory)):data.categories.some(c=>c.type===(Number(t.amount)>=0?'income':'expense')&&c.name===newCategory);if(!valid)return;t.category=newCategory;if(t.transfer){t.transfer=true;t.amount=-Math.abs(Number(t.amount)||0);}save()}
 function changeTransactionDate(id,newDate,field='date'){
  let t=data.transactions.find(x=>String(x.id)===String(id));
- if(!t||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(newDate||'')))return;
+ if(!t||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(newDate||'')))return;
  if(field==='transferDate'&&t.transfer)t.transferDate=newDate;else t.date=newDate;
  save();
 }

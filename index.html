@@ -383,6 +383,31 @@ function renderScheduledAccountSummary(){
  }).join('')||'<div class="empty">Aucun compte à afficher.</div>';
 }
 
+
+function renderScheduledRows(){
+ const rows=[...(data.scheduled||[])];
+ if(!rows.length)return '<tr><td colspan="6" class="empty">Aucune échéance</td></tr>';
+ const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const accountOrder=(data.accounts||[]).map(a=>a.name);
+ const groups=new Map();
+ rows.forEach(item=>{
+   const key=String(item.account||'Compte non renseigné');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(item);
+ });
+ const keys=[...groups.keys()].sort((a,b)=>{
+   const ia=accountOrder.indexOf(a),ib=accountOrder.indexOf(b);
+   if(ia>=0||ib>=0)return (ia<0?999:ia)-(ib<0?999:ib);
+   return normalize(a).localeCompare(normalize(b),'fr');
+ });
+ return keys.map(account=>{
+   const items=groups.get(account).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+   const total=items.length;
+   return `<tr class="schedule-account-divider"><td colspan="6" style="padding:9px 12px;background:var(--soft);border-top:2px solid var(--line);border-bottom:1px solid var(--line);font-weight:700;color:var(--text);letter-spacing:.02em"><span style="display:inline-block;width:4px;height:17px;background:var(--accent);border-radius:4px;vertical-align:middle;margin-right:9px"></span>${esc(account)}<span style="float:right;font-size:12px;font-weight:500;color:var(--muted)">${total} échéance${total>1?'s':''}</span></td></tr>`+
+   items.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button class="ghost" onclick="editScheduled(${s.id})">✎</button> <button class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('');
+ }).join('');
+}
+
 function render(){
  const openDebtHistoryIds=new Set(Array.from(document.querySelectorAll("#debtList details[open]")).map(el=>el.id));
  
@@ -425,7 +450,7 @@ function render(){
  let up=scheduledOccurrences(iso(today),addDays(iso(today),365)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
  document.getElementById('upcoming').innerHTML=up.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.label)}</td><td>${esc(s.account||'Compte non renseigné')}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Aucune échéance</td></tr>';
  renderScheduledAccountSummary();
- document.getElementById('allScheduled').innerHTML=[...data.scheduled].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button class="ghost" onclick="editScheduled(${s.id})">✎</button> <button class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aucune échéance</td></tr>';
+ document.getElementById('allScheduled').innerHTML=renderScheduledRows();
  document.getElementById('budgetList').innerHTML=data.budgets.map(b=>{let used=-sum(monthTx().filter(t=>t.category===b.category&&t.amount<0).map(t=>t.amount));let pct=b.limit>0?Math.min(100,used/b.limit*100):0;return `<div class="barrow" style="grid-template-columns:100px 1fr 100px 30px"><span>${esc(b.category)}</span><div><div class="barbg"><div class="barfill" style="width:${pct}%;background:${pct>90?'var(--red)':pct>70?'var(--gold)':'var(--accent)'}"></div></div><div class="small" style="margin-top:5px">${money(used)} / <input type="number" min="0" step="0.01" value="${b.limit}" title="Plafond mensuel" style="width:95px;padding:4px;border:1px solid var(--line);border-radius:6px" onchange="setBudgetLimit(${b.id},this.value)"> €</div></div><span class="barval">${b.limit>0?Math.round(used/b.limit*100)+'%':'—'}</span><button class="danger" title="Retirer du budget" onclick="deleteBudget(${b.id})">×</button></div>`}).join('')||'<div class="empty">Ajoutez vos catégories au suivi budgétaire.</div>'; 
  document.getElementById('expenseCategories').innerHTML=categoryRows('expense');document.getElementById('incomeCategories').innerHTML=categoryRows('income');
  document.getElementById('accountList').innerHTML=data.accounts.map(a=>`<div class="card"><div class="statlabel">${esc(a.kind)}</div><h3>${esc(a.name)}</h3><div class="statvalue">${money(a.balance)}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="openBalanceModal(${a.id})">Mettre à jour le solde</button><button class="danger" onclick="del('accounts',${a.id})">Supprimer</button></div></div>`).join('');

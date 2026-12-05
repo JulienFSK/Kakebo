@@ -150,6 +150,20 @@
 .txInlineDate{font:inherit;min-height:36px;cursor:pointer}
 .txInlineDate:focus{outline:2px solid #9bb9d0;outline-offset:1px}
 @media(max-width:720px){#transactions #allTransactions td:nth-child(3) input.txInlineDate{width:100%;min-width:0;font-size:12px;padding:5px 3px!important}}
+
+@media(max-width:900px){
+  #accountForecastCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+  #accountForecastCards{grid-template-columns:1fr!important}
+}
+
+@media(max-width:900px){
+  #scheduledAccountSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+  #scheduledAccountSummary{grid-template-columns:1fr!important}
+}
 </style>
 </head>
 <body>
@@ -182,16 +196,15 @@
 <div id="dashboard" class="view active">
 <div class="card" style="margin-bottom:16px"><div class="sectionhead"><h2>Filtres du tableau de bord</h2></div><div class="formgrid"><div class="field"><label>Période</label><select id="dashPeriod" onchange="applyDashboardPeriod()"><option value="month">Mois en cours</option><option value="lastmonth">Mois précédent</option><option value="year">Année en cours</option><option value="all">Toutes les opérations</option><option value="custom">Personnalisée</option></select></div><div class="field"><label>Du</label><input type="date" id="dashFrom" onchange="applyDashboardPeriod(true)"></div><div class="field"><label>Au</label><input type="date" id="dashTo" onchange="applyDashboardPeriod(true)"></div></div></div>
 <div class="notice">Prototype local : les données de démonstration peuvent être remplacées. Aucune connexion bancaire réelle n'est encore activée.</div>
-<div class="grid stats" style="grid-template-columns:repeat(2,minmax(220px,1fr))">
-<div class="card"><div class="statlabel">Solde total de tous les comptes</div><div class="statvalue" id="totalBalance">—</div><div class="statfoot">Somme des soldes actuels</div></div>
-<div class="card"><div class="statlabel">Solde prévisionnel fin de mois</div><div class="statvalue" id="forecastBalance">—</div><div class="statfoot">En tenant compte des échéances restantes ce mois</div></div>
-</div>
-<div class="card" style="margin-bottom:18px">
+<div class="card" style="margin-bottom:18px;min-width:0">
 <div class="sectionhead"><h2>Soldes et prévisions par compte</h2><button class="ghost" data-view="accounts">Gérer les comptes →</button></div>
-<div id="accountForecastCards" class="grid two"></div>
+<div id="accountForecastCards" class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:14px"></div>
 <div class="small" style="margin-top:12px">Chaque compte affiche son solde actuel et son évolution prévisionnelle selon ses propres échéances. Revolut Épargne est exclu de cette vue.</div>
 </div>
-<div class="grid two" style="margin-bottom:18px"><div class="card"><div class="statlabel">Total des dettes restantes</div><div class="statvalue neg" id="dashboardDebtTotal">—</div><div class="statfoot">Total net : dettes à payer (+) et sommes à récupérer (−)</div></div><div class="card"><div class="statlabel">Argent gagné (Note de frais − Travail)</div><div class="statvalue" id="expenseReimbursementNet">—</div><div class="statfoot">Total des revenus « Note de frais » moins les dépenses « Travail »</div></div></div>
+<div class="grid two" style="margin-bottom:18px;align-items:stretch">
+<div class="card" style="margin:0;min-width:0"><div class="statlabel">Total des dettes restantes</div><div class="statvalue neg" id="dashboardDebtTotal">—</div><div class="statfoot">Total net : dettes à payer (+) et sommes à récupérer (−)</div></div>
+<div class="card" style="margin:0;min-width:0"><div class="statlabel">Argent gagné (Note de frais − Travail)</div><div class="statvalue" id="expenseReimbursementNet">—</div><div class="statfoot">Total des revenus « Note de frais » moins les dépenses « Travail »</div></div>
+</div>
 <div class="grid two" style="margin-bottom:18px">
 <div class="card"><div class="sectionhead"><h2>Répartition des dépenses</h2><span class="small">Ce mois</span></div><div id="expenseDonut" class="donutWrap"></div></div>
 <div class="card"><div class="sectionhead"><h2>Répartition des revenus</h2><span class="small">Ce mois</span></div><div id="incomeDonut" class="donutWrap"></div></div>
@@ -204,7 +217,13 @@
 </div>
 <div id="import" class="view"><div class="card"><h2>Importer un relevé bancaire</h2><p class="sub">Sélectionnez d’abord le compte concerné, puis votre fichier CSV, Excel ou PDF. Les lignes seront prévisualisées avant validation.</p><div class="formgrid" style="margin-bottom:18px"><div class="field"><label>Compte à importer</label><select id="importAccount"></select></div><div class="field"><label>Fichier CSV, Excel ou PDF (.csv, .xlsx, .xls, .pdf)</label><input id="importFile" type="file" accept=".csv,.xlsx,.xls,.pdf"></div></div><div id="importPreview"></div></div></div>
 <div id="transactions" class="view"><div class="card"><div class="sectionhead"><h2>Historique des transactions</h2><button onclick="openModal('transaction')">＋ Transaction</button></div><div class="formgrid" style="margin-bottom:16px"><div class="field"><label>Recherche (libellé)</label><input id="txSearch" placeholder="Rechercher une opération…" oninput="renderTransactions()"></div><div class="field"><label>Compte</label><div class="txFilterDropdown"><button type="button" class="secondary filterToggle" id="txAccountToggle" onclick="toggleFilterPanel('txAccountPanel')">Tous les comptes ▾</button><div class="txFilterPanel" id="txAccountPanel"></div><select id="txAccount" multiple style="display:none"></select></div></div><div class="field"><label>Catégorie</label><div class="txFilterDropdown"><button type="button" class="secondary filterToggle" id="txCategoryToggle" onclick="toggleFilterPanel('txCategoryPanel')">Toutes les catégories ▾</button><div class="txFilterPanel" id="txCategoryPanel"></div><select id="txCategory" multiple style="display:none"></select></div></div><div class="field"><label>Type</label><div class="txFilterDropdown"><button type="button" id="txTypeToggle" class="secondary filterToggle" onclick="toggleFilterPanel('txTypePanel')">Tous les types ▾</button><div id="txTypePanel" class="txFilterPanel"><label class="filterAll"><input type="checkbox" id="txTypeAll" onchange="toggleAllTxTypes(this.checked)"> Tous les types</label><div class="filterDivider"></div><label class="filterItem"><input type="checkbox" class="txTypeCheck" value="income" onchange="syncTxTypeFilters()"> Revenus</label><label class="filterItem"><input type="checkbox" class="txTypeCheck" value="expense" onchange="syncTxTypeFilters()"> Dépenses</label><label class="filterItem"><input type="checkbox" class="txTypeCheck" value="transfer" onchange="syncTxTypeFilters()"> Transferts</label><label class="filterItem"><input type="checkbox" class="txTypeCheck" value="debt" onchange="syncTxTypeFilters()"> Dettes</label><label class="filterItem"><input type="checkbox" class="txTypeCheck" value="savings" onchange="syncTxTypeFilters()"> Épargne</label></div><select id="txType" multiple style="display:none"><option value="income">Revenus</option><option value="expense">Dépenses</option><option value="transfer">Transferts</option><option value="debt">Dettes</option><option value="savings">Épargne</option></select></div></div><div class="field"><label>À partir du</label><input id="txFrom" type="date" onchange="renderTransactions()"></div><div class="field"><label>Jusqu’au</label><input id="txTo" type="date" onchange="renderTransactions()"></div><div class="field"><label>Objet</label><div class="txFilterDropdown"><button type="button" class="secondary filterToggle" id="txObjectToggle" onclick="toggleFilterPanel('txObjectPanel')">Tous les objets ▾</button><div class="txFilterPanel" id="txObjectPanel"></div><select id="txObjectFilter" multiple style="display:none"></select></div></div><div class="field"><label>Montant minimum</label><input id="txMinAmount" type="number" step="0.01" placeholder="Min" oninput="renderTransactions()"></div><div class="field"><label>Montant maximum</label><input id="txMaxAmount" type="number" step="0.01" placeholder="Max" oninput="renderTransactions()"></div><div class="field"><label>&nbsp;</label><button class="secondary" onclick="clearTransactionFilters()">Réinitialiser les filtres</button></div></div><div id="txFilterCount" class="small" style="margin-bottom:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><button type="button" class="secondary" id="txPointageToggle" onclick="toggleTxPointage()">☑ Mode pointage</button><div id="txPointagePanel" style="display:none;gap:8px;flex-wrap:wrap;align-items:center"><label for="txPointageStart" class="small">Solde de départ :</label><input id="txPointageStart" type="number" step="0.01" value="0" style="max-width:150px" oninput="renderTransactions()"><span class="small">Le solde cumulatif est calculé dans l’ordre chronologique.</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center"><button class="secondary" onclick="toggleSelectVisibleTransactions()">☑ Sélectionner les opérations affichées</button><button class="secondary" id="bulkEditTxBtn" onclick="editSelectedTransactions()" disabled>Modifier la sélection (0)</button><button class="danger" id="bulkDeleteTxBtn" onclick="deleteSelectedTransactions()" disabled>Supprimer la sélection (0)</button></div><div class="responsive"><table class="table"><thead><tr><th><input type="checkbox" title="Tout sélectionner" onchange="toggleSelectVisibleTransactions(this.checked)"></th><th title="Contrôle / vérification">✓</th><th>Date</th><th>Libellé</th><th>Compte</th><th>Catégorie</th><th>Objet</th><th class="amount">Montant</th><th id="txBalanceHead" style="display:none">Solde après opération</th><th></th></tr></thead><tbody id="allTransactions"></tbody></table></div></div></div>
-<div id="scheduled" class="view"><div class="card"><div class="sectionhead"><h2>Prélèvements et revenus programmés</h2><button onclick="openModal('scheduled')">＋ Échéance</button></div><div class="responsive"><table class="table"><thead><tr><th>Prochaine date</th><th>Libellé</th><th>Récurrence</th><th>Compte</th><th class="amount">Montant</th><th></th></tr></thead><tbody id="allScheduled"></tbody></table></div><p class="small">Les échéances sont incluses dans les prévisions. Elles ne modifient pas le solde réel.</p></div></div>
+<div id="scheduled" class="view">
+<div class="card" style="margin-bottom:18px">
+<div class="sectionhead"><div><h2>Prévision du mois par compte</h2><p class="small">Soldes actuels et opérations programmées restantes jusqu'à la fin du mois.</p></div></div>
+<div id="scheduledAccountSummary" class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:14px"></div>
+</div>
+<div class="card"><div class="sectionhead"><h2>Prélèvements et revenus programmés</h2><button onclick="openModal('scheduled')">＋ Échéance</button></div><div class="responsive"><table class="table"><thead><tr><th>Prochaine date</th><th>Libellé</th><th>Récurrence</th><th>Compte</th><th class="amount">Montant</th><th></th></tr></thead><tbody id="allScheduled"></tbody></table></div><p class="small">Les échéances sont incluses dans les prévisions. Elles ne modifient pas le solde réel.</p></div>
+</div>
 <div id="budgets" class="view"><div class="grid two"><div class="card"><div class="sectionhead"><h2>Budgets mensuels</h2><button onclick="openModal('budget')">＋ Budget</button></div><div id="budgetList" class="bars"></div></div><div class="card"><h2 style="margin-top:0">Conseil</h2><p class="sub">Définissez une enveloppe pour chaque catégorie. Les dépenses du mois seront comparées à votre limite.</p><p class="small">Les budgets de démonstration peuvent être modifiés ou supprimés en ajoutant vos propres catégories et montants.</p></div></div></div>
 <div id="accounts" class="view"><div class="card"><div class="sectionhead"><h2>Mes comptes</h2><button onclick="openModal('account')">＋ Compte</button></div><div id="accountList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"></div></div></div>
 <div id="categories" class="view"><div class="grid two"><div class="card"><div class="sectionhead"><h2>Catégories de dépenses</h2><button onclick="openCategoryModal('expense')">＋ Dépense</button></div><div id="expenseCategories"></div></div><div class="card"><div class="sectionhead"><h2>Catégories de revenus</h2><button onclick="openCategoryModal('income')">＋ Revenu</button></div><div id="incomeCategories"></div></div></div></div>
@@ -323,25 +342,79 @@ function dashboardChartPanelContent(kind,cats){let draft=dashboardChartDrafts[ki
 function dashboardChartControl(kind,label){let cats=chartCategoryList(kind),sel=dashboardChartSelections[kind],all=!sel||cats.every(c=>sel.has(c)),count=all?cats.length:(sel?sel.size:cats.length);return `<div class="dashChartFilter"><button type="button" class="secondary" onclick="toggleDashboardChartPanel('dashChartPanel_${kind}')">${esc(label)} (${count}/${cats.length}) ▾</button><div class="dashChartPanel" id="dashChartPanel_${kind}" style="display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:100;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:260px;overflow-y:auto;overflow-x:hidden;width:min(240px,80vw);box-shadow:0 8px 20px rgba(0,0,0,.16)">${dashboardChartPanelContent(kind,cats)}</div></div>`;}
 function dashboardChartFilteredEntries(kind,entries){let sel=dashboardChartSelections[kind];return !sel?entries:entries.filter(e=>sel.has(e[0]));}
 function renderDonut(elId,kind){let range=dashboardRange();let periodLabel=(range.from&&range.to)?(formatFrenchDate(range.from)+' au '+formatFrenchDate(range.to)):'Toutes les périodes';document.querySelector('#'+elId).closest('.card').querySelector('.small').textContent=periodLabel;let items=dashboardTx().filter(t=>!t.transfer&&t.category!=='Transfert entre comptes'&&(kind==='expense'?Number(t.amount)<0:Number(t.amount)>0));let groups={};items.forEach(t=>{let v=Math.abs(Number(t.amount)||0);groups[t.category||'Autre']=(groups[t.category||'Autre']||0)+v});let entries=dashboardChartFilteredEntries(kind,Object.entries(groups).sort((a,b)=>b[1]-a[1]));let totalv=sum(entries.map(x=>x[1]));let el=document.getElementById(elId),control=dashboardChartControl(kind,'Afficher');if(!entries.length){el.innerHTML=`<div class="dashChartControls">${control}</div><div class="empty">Aucune catégorie sélectionnée — utilisez le menu Afficher pour modifier la sélection.</div>`;return}let colors=['#327a68','#5279c7','#d8a64b','#d45d5d','#8b6bb1','#54a5b8','#d47e54','#769c48','#a45b7c','#718096'];let cursor=0;let stops=entries.map((e,i)=>{let pct=e[1]/totalv*100,start=cursor;cursor+=pct;return `${colors[i%colors.length]} ${start}% ${cursor}%`}).join(',');el.innerHTML=`<div class="dashChartControls">${control}</div><div class="donut" style="background:conic-gradient(${stops})"><div class="donutTotal">${money(totalv)}<small>${kind==='expense'?'Dépenses':'Revenus'}</small></div></div><div class="donutLegend">${entries.map((e,i)=>`<div class="legendrow"><i class="legenddot" style="background:${colors[i%colors.length]}"></i><span>${esc(e[0])}</span><span>${money(e[1])}</span></div>`).join('')}</div>`}
+
+function renderScheduledAccountSummary(){
+ const host=document.getElementById('scheduledAccountSummary');
+ if(!host)return;
+ const from=iso(today);
+ const endDate=new Date(today.getFullYear(),today.getMonth()+1,0);
+ const to=iso(endDate);
+ const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const accounts=(data.accounts||[]).filter(a=>{
+   const name=normalize(a.name),kind=normalize(a.kind);
+   return !(name==='revolut'&&kind==='epargne')&&name!=='revolut epargne';
+ }).sort((a,b)=>{
+   const rank=a=>{
+     const n=normalize(a.name),k=normalize(a.kind);
+     if(/personnel|perso/.test(n))return 0;
+     if(/revolut/.test(n)&&!(/epargne/.test(n+' '+k)))return 1;
+     if(/joint/.test(n))return 2;
+     return 3;
+   };
+   return rank(a)-rank(b);
+ });
+ let totalCurrent=0,totalForecast=0;
+ host.innerHTML=accounts.map(a=>{
+   const current=Number(a.balance)||0;
+   const movements=scheduledOccurrences(from,to).filter(x=>x.account===a.name);
+   const income=sum(movements.filter(x=>Number(x.amount)>0).map(x=>Number(x.amount)||0));
+   const expense=-sum(movements.filter(x=>Number(x.amount)<0).map(x=>Number(x.amount)||0));
+   const net=income-expense;
+   const forecast=current+net;
+   totalCurrent+=current;totalForecast+=forecast;
+   return `<div class="card" style="margin:0;min-width:0">
+     <div class="statlabel">${esc(a.kind||'Compte')}</div>
+     <h3 style="margin:3px 0 12px">${esc(a.name)}</h3>
+     <div class="statlabel">Solde actuel</div><div class="statvalue">${money(current)}</div>
+     <div class="sectionhead" style="margin-top:12px"><span class="small">Revenus prévus</span><strong class="amount pos">${money(income)}</strong></div>
+     <div class="sectionhead"><span class="small">Dépenses prévues</span><strong class="amount neg">${money(expense)}</strong></div>
+     <div class="sectionhead" style="border-top:1px solid var(--line);padding-top:10px;margin-top:8px"><span class="small">Solde prévisionnel fin de mois</span><strong class="amount ${forecast>=0?'pos':'neg'}">${money(forecast)}</strong></div>
+   </div>`;
+ }).join('')||'<div class="empty">Aucun compte à afficher.</div>';
+}
+
 function render(){
  const openDebtHistoryIds=new Set(Array.from(document.querySelectorAll("#debtList details[open]")).map(el=>el.id));
- document.getElementById('totalBalance').textContent=money(total());document.getElementById('forecastBalance').textContent=money(total()+monthScheduledNet());
+ 
  const accountForecastCards=document.getElementById('accountForecastCards');
  if(accountForecastCards){
-   const visibleAccounts=(data.accounts||[]).filter(a=>String(a.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()!=='revolut epargne');
+   const visibleAccounts=(data.accounts||[]).filter(a=>{const name=String(a.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();const kind=String(a.kind||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return !(name==='revolut'&&kind==='epargne')&&name!=='revolut epargne';}).sort((a,b)=>{
+     const rank=a=>{
+       const name=String(a.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+       const kind=String(a.kind||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+       if(/personnel|perso/.test(name)) return 0;
+       if(/revolut/.test(name) && !/epargne/.test(name+' '+kind)) return 1;
+       if(/joint/.test(name)) return 2;
+       return 3;
+     };
+     return rank(a)-rank(b);
+   });
    accountForecastCards.innerHTML=visibleAccounts.map(a=>{
      const startBalance=Number(a.balance)||0;
-     const points=[];
-     for(let i=0;i<5;i++){
-       const day=addDays(iso(today),i*7);
+     const monthEnd=new Date(today.getFullYear(),today.getMonth()+1,0);
+     const monthEndISO=iso(monthEnd);
+     const forecastDays=[iso(today)];
+     for(let day=addDays(iso(today),7);day<monthEndISO;day=addDays(day,7))forecastDays.push(day);
+     if(forecastDays[forecastDays.length-1]!==monthEndISO)forecastDays.push(monthEndISO);
+     const points=forecastDays.map(day=>{
        const movement=sum(scheduledOccurrences(iso(today),day).filter(x=>x.account===a.name).map(x=>Number(x.amount)||0));
-       points.push({day,balance:startBalance+movement});
-     }
+       return {day,balance:startBalance+movement};
+     });
      const low=Math.min(0,...points.map(x=>x.balance));
      const high=Math.max(1,...points.map(x=>x.balance));
-     const bars=points.map((p,i)=>`<div class="fbar"><strong>${money(p.balance)}</strong><div class="bar" style="height:${Math.max(4,(p.balance-low)/(high-low||1)*70+10)}px"></div><span>${i===0?'Aujourd.':p.day.slice(5)}</span></div>`).join('');
-     const next30=sum(scheduledOccurrences(iso(today),addDays(iso(today),30)).filter(x=>x.account===a.name).map(x=>Number(x.amount)||0));
-     return `<div class="card"><div class="sectionhead"><div><div class="statlabel">${esc(a.kind||'Compte')}</div><h3 style="margin:3px 0">${esc(a.name)}</h3></div></div><div class="statlabel">Solde actuel</div><div class="statvalue">${money(startBalance)}</div><div class="small" style="margin-top:12px">Évolution prévisionnelle</div><div class="forecast">${bars}</div><div class="sectionhead" style="margin-top:12px"><span class="small">Mouvements nets sur 30 jours</span><strong class="amount ${next30>=0?'pos':'neg'}">${money(next30)}</strong></div><div class="sectionhead"><span class="small">Solde prévisionnel à 30 jours</span><strong class="amount">${money(startBalance+next30)}</strong></div></div>`;
+     const bars=points.map((p,i)=>`<div class="fbar"><strong>${money(p.balance)}</strong><div class="bar" style="height:${Math.max(4,(p.balance-low)/(high-low||1)*70+10)}px"></div><span>${i===0?'Aujourd.':p.day.slice(8,10)+'/'+p.day.slice(5,7)}</span></div>`).join('');
+     const monthNet=sum(scheduledOccurrences(iso(today),monthEndISO).filter(x=>x.account===a.name).map(x=>Number(x.amount)||0));
+     return `<div class="card"><div class="sectionhead"><div><div class="statlabel">${esc(a.kind||'Compte')}</div><h3 style="margin:3px 0">${esc(a.name)}</h3></div></div><div class="statlabel">Solde actuel</div><div class="statvalue">${money(startBalance)}</div><div class="small" style="margin-top:12px">Évolution prévisionnelle jusqu'à la fin du mois</div><div class="forecast">${bars}</div><div class="sectionhead" style="margin-top:12px"><span class="small">Mouvements nets restants ce mois</span><strong class="amount ${monthNet>=0?'pos':'neg'}">${money(monthNet)}</strong></div><div class="sectionhead"><span class="small">Solde prévisionnel au ${monthEndISO.slice(8,10)}/${monthEndISO.slice(5,7)}</span><strong class="amount">${money(startBalance+monthNet)}</strong></div></div>`;
    }).join('')||'<div class="empty">Aucun compte à afficher.</div>';
  }document.getElementById('dashboardDebtTotal').textContent=money(sum(data.debts.map(d=>Number(d.remaining||0))));const fraisGagnes=sum(dashboardTx().filter(t=>t.category==='Note de frais'&&Number(t.amount)>0&&!t.transfer).map(t=>Number(t.amount)));const travailDepenses=sum(dashboardTx().filter(t=>t.category==='Travail'&&Number(t.amount)<0&&!t.transfer).map(t=>Math.abs(Number(t.amount))));const netFraisTravail=fraisGagnes-travailDepenses;const netEl=document.getElementById('expenseReimbursementNet');if(netEl){netEl.textContent=money(netFraisTravail);netEl.className='statvalue '+(netFraisTravail>=0?'pos':'neg')}renderDonut('expenseDonut','expense');renderDonut('incomeDonut','income');
  let recent=[...dashboardTx()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
@@ -351,6 +424,7 @@ function render(){
  document.getElementById('categoryBars').innerHTML='<div style="display:flex;justify-content:flex-end;position:relative;margin-bottom:8px">'+dashboardChartControl('bars','Afficher')+'</div>'+barEntries.map(([c,v])=>`<div class="barrow"><span>${esc(c)}</span><div class="barbg"><div class="barfill" style="width:${v/max*100}%"></div></div><span class="barval">${money(v)}</span></div>`).join('')||'<div class="empty">Pas de dépenses enregistrées ce mois.</div>';
  let up=scheduledOccurrences(iso(today),addDays(iso(today),365)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
  document.getElementById('upcoming').innerHTML=up.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.label)}</td><td>${esc(s.account||'Compte non renseigné')}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Aucune échéance</td></tr>';
+ renderScheduledAccountSummary();
  document.getElementById('allScheduled').innerHTML=[...data.scheduled].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button class="ghost" onclick="editScheduled(${s.id})">✎</button> <button class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aucune échéance</td></tr>';
  document.getElementById('budgetList').innerHTML=data.budgets.map(b=>{let used=-sum(monthTx().filter(t=>t.category===b.category&&t.amount<0).map(t=>t.amount));let pct=b.limit>0?Math.min(100,used/b.limit*100):0;return `<div class="barrow" style="grid-template-columns:100px 1fr 100px 30px"><span>${esc(b.category)}</span><div><div class="barbg"><div class="barfill" style="width:${pct}%;background:${pct>90?'var(--red)':pct>70?'var(--gold)':'var(--accent)'}"></div></div><div class="small" style="margin-top:5px">${money(used)} / <input type="number" min="0" step="0.01" value="${b.limit}" title="Plafond mensuel" style="width:95px;padding:4px;border:1px solid var(--line);border-radius:6px" onchange="setBudgetLimit(${b.id},this.value)"> €</div></div><span class="barval">${b.limit>0?Math.round(used/b.limit*100)+'%':'—'}</span><button class="danger" title="Retirer du budget" onclick="deleteBudget(${b.id})">×</button></div>`}).join('')||'<div class="empty">Ajoutez vos catégories au suivi budgétaire.</div>'; 
  document.getElementById('expenseCategories').innerHTML=categoryRows('expense');document.getElementById('incomeCategories').innerHTML=categoryRows('income');

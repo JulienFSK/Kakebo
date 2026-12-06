@@ -13,6 +13,30 @@
 .brand-logo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;width:100%;max-width:none;padding:4px 8px;margin:0 auto 4px}
 .kakebo-tile{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:clamp(18px,2vw,27px);font-weight:850;letter-spacing:.5px;color:#f5e77b;box-shadow:inset 0 0 0 1.5px #ffffff32,0 2px 3px #0002}
 .kakebo-tile.coral{background:#c95b52}.kakebo-tile.blue{background:#4f83bd}.kakebo-tile.kanji{font-family:serif;font-weight:500;font-size:clamp(24px,2.5vw,32px);color:#e9f1fa}
+/* Navigation mobile : menu en tuiles et retour aux rubriques. */
+.mobile-home,.mobile-back-btn{display:none}
+@media(max-width:720px){
+  .layout{display:block;min-height:100vh}
+  .side{display:none}
+  .main{padding:18px 16px 30px;max-width:none}
+  body.mobile-menu-open .mobile-home{display:block}
+  body.mobile-menu-open .top,body.mobile-menu-open .view{display:none!important}
+  body.mobile-app-open .mobile-home{display:none}
+  .mobile-home-brand{background:#152c27;border-radius:18px;padding:20px 16px;margin:-18px -16px 20px;text-align:center;color:#e8f1ee}
+  .mobile-home-brand .brand-logo{max-width:330px;margin:0 auto 15px;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0}
+  .mobile-home-brand .kakebo-tile{border-radius:8px;font-size:clamp(15px,4vw,22px)}
+  .mobile-home-brand .kakebo-tile.kanji{font-size:clamp(19px,5vw,25px)}
+  .mobile-home-title{font-size:22px;font-weight:800}
+  .mobile-home-subtitle{font-size:14px;color:#b9cec7;margin-top:5px}
+  .mobile-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .mobile-menu-tile{min-height:112px;background:#fff;color:#20312d;border:1px solid #e3eae7;border-radius:16px;box-shadow:0 3px 12px #17212b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 10px;text-align:center;font-size:14px;font-weight:700}
+  .mobile-menu-icon{width:42px;height:42px;border-radius:12px;background:#e8f2ee;color:#327a68;display:flex;align-items:center;justify-content:center;font-size:23px}
+  .top{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .mobile-back-btn{display:inline-flex;align-items:center;white-space:nowrap;padding:9px 12px}
+  .page-heading{min-width:0;flex:1}
+  .top h1{font-size:23px}
+  .topright{width:100%;display:flex;flex-wrap:wrap}
+}
 @media(max-width:720px){.brand-logo{grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:none;padding:4px 6px;margin:0 auto 2px;gap:5px}.kakebo-tile{aspect-ratio:1/1;border-radius:9px;font-size:clamp(17px,4vw,23px)}.kakebo-tile.kanji{font-size:clamp(21px,5vw,27px)}.side{gap:9px}}
 
 .nav{display:flex;flex-direction:column;gap:6px}.nav button{background:transparent;color:#c5d7d1;text-align:left;padding:13px;border-radius:10px;font-weight:550}.nav button.active,.nav button:hover{background:#25473d;color:white}.sidebottom{margin-top:auto;color:#a8c2b9;font-size:12px;line-height:1.5;padding:10px}.main{padding:28px 34px;max-width:1500px;margin:auto;width:100%}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}.top h1{margin:0;font-size:28px}.sub{color:var(--muted);margin-top:5px}.topright{display:flex;gap:10px}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(150px,1fr));margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 2px 9px #17212b05}.statlabel{color:var(--muted);font-size:13px}.statvalue{font-size:27px;font-weight:760;margin:10px 0 4px}.statfoot{font-size:12px;color:var(--muted)}.two{grid-template-columns:1.35fr 1fr}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.sectionhead h2{font-size:17px;margin:0}.table{width:100%;border-collapse:collapse}.table th{text-align:left;color:var(--muted);font-size:12px;font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line)}.table td{padding:12px 8px;border-bottom:1px solid var(--line);font-size:14px}.table tr:last-child td{border-bottom:0}.table tr.txReviewedRow td:not(:first-child):not(:nth-child(2)):not(:last-child){color:#8a949e}
@@ -190,8 +214,31 @@
 <div class="sidebottom">Version prototype · Données enregistrées sur cet appareil.<br>Connexion bancaire à ajouter dans une prochaine étape.</div>
 </aside>
 <main class="main">
+<section id="mobileHome" class="mobile-home" aria-label="Menu principal mobile">
+  <div class="mobile-home-brand">
+    <div class="brand-logo">
+      <div class="kakebo-tile coral">KA</div><div class="kakebo-tile blue kanji">家</div>
+      <div class="kakebo-tile coral">KE</div><div class="kakebo-tile blue kanji">計</div>
+      <div class="kakebo-tile coral">BO</div><div class="kakebo-tile blue kanji">簿</div>
+    </div>
+    <div class="mobile-home-title">Kakebo Finance</div>
+    <div class="mobile-home-subtitle">Choisissez une rubrique</div>
+  </div>
+  <div class="mobile-menu-grid">
+    <button class="mobile-menu-tile" data-mobile-view="dashboard"><span class="mobile-menu-icon">▦</span><span>Tableau de bord</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="transactions"><span class="mobile-menu-icon">↔</span><span>Transactions</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="import"><span class="mobile-menu-icon">⇧</span><span>Import bancaire</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="scheduled"><span class="mobile-menu-icon">◷</span><span>Échéancier</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="budgets"><span class="mobile-menu-icon">▤</span><span>Budgets</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="categories"><span class="mobile-menu-icon">◈</span><span>Catégories</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="debts"><span class="mobile-menu-icon">▣</span><span>Dettes</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="chargesShare"><span class="mobile-menu-icon">⚖</span><span>Répartition des charges</span></button>
+    <button class="mobile-menu-tile" data-mobile-view="cloud"><span class="mobile-menu-icon">☁</span><span>Sauvegarde cloud</span></button>
+  </div>
+</section>
 <div class="top">
-<div><h1 id="pageTitle">Tableau de bord</h1><div class="sub" id="pageSub">Vue d'ensemble de vos finances</div></div>
+<button id="mobileBackBtn" class="secondary mobile-back-btn" type="button">← Menu</button>
+<div class="page-heading"><h1 id="pageTitle">Tableau de bord</h1><div class="sub" id="pageSub">Vue d'ensemble de vos finances</div></div></div>
 <div class="topright"><button class="secondary" id="undoBtn" onclick="undoLastAction()" disabled title="Annuler la dernière modification">↶ Annuler</button><button class="secondary" id="exportBtn">Exporter CSV</button><button id="addBtn">＋ Ajouter</button></div>
 </div>
 <div id="dashboard" class="view active">
@@ -597,8 +644,16 @@ function changeTransactionDate(id,newDate,field='date'){
 function changeTransactionObject(id,newObject){let t=data.transactions.find(x=>x.id===id);if(!t)return;t.object=String(newObject||'').trim();trackUndo('Modification de l’objet');localStorage.setItem('kakebo-data',JSON.stringify(data));undoBaseline=JSON.stringify(data);buildObjectFilter();cloudScheduleSync();updateUndoButton()}
 function del(type,id){if(confirm('Supprimer cet élément ?')){if(type==='transactions'){let t=data.transactions.find(x=>x.id===id);if(t){if(t.transfer){let val=Math.abs(Number(t.amount));let src=data.accounts.find(a=>a.name===t.account),dst=data.accounts.find(a=>a.name===t.transferTo);if(src)src.balance+=val;if(dst)dst.balance-=val}else{undoAutoDebt(t);undoLinkedDebtTx(t)}}}data[type]=data[type].filter(x=>x.id!==id);save()}}
 const views={chargesShare:['Répartition des charges','Calcul annuel des revenus et charges communes'],dashboard:['Tableau de bord','Vue d’ensemble de vos finances'],transactions:['Transactions','Historique des opérations'],import:['Import bancaire','Importez vos relevés dans le compte choisi'],scheduled:['Échéancier','Prélèvements et revenus à venir'],budgets:['Budgets','Suivi de vos enveloppes mensuelles'],accounts:['Comptes','Vos comptes et soldes'],categories:['Catégories','Personnalisez les catégories de dépenses et de revenus'],debts:['Dettes','Suivez les créanciers, remboursements et soldes restants'],cloud:['Sauvegarde et récupération','Sauvegardez et récupérez vos données en toute sécurité']};
-function nav(v){if(!views[v]||!document.getElementById(v)){console.warn('Navigation ignorée : vue inconnue',v);return}if(v==='import')populateImportAccounts();document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('pageTitle').textContent=views[v][0];document.getElementById('pageSub').textContent=views[v][1]}
+function nav(v){if(!views[v]||!document.getElementById(v)){console.warn('Navigation ignorée : vue inconnue',v);return}if(v==='import')populateImportAccounts();document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.getElementById('pageTitle').textContent=views[v][0];document.getElementById('pageSub').textContent=views[v][1];if(window.matchMedia('(max-width: 720px)').matches){document.body.classList.remove('mobile-menu-open');document.body.classList.add('mobile-app-open')}}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.view)));document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.nav)));
+const mobileMenuQuery=window.matchMedia('(max-width: 720px)');
+function showMobileMenu(){if(!mobileMenuQuery.matches)return;document.body.classList.add('mobile-menu-open');document.body.classList.remove('mobile-app-open')}
+document.querySelectorAll('[data-mobile-view]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.mobileView)));
+document.getElementById('mobileBackBtn').addEventListener('click',showMobileMenu);
+function syncMobileNavigation(){if(mobileMenuQuery.matches){if(!document.body.classList.contains('mobile-app-open'))showMobileMenu()}else{document.body.classList.remove('mobile-menu-open','mobile-app-open')}}
+syncMobileNavigation();
+if(mobileMenuQuery.addEventListener)mobileMenuQuery.addEventListener('change',syncMobileNavigation);else mobileMenuQuery.addListener(syncMobileNavigation);
+
 document.getElementById('addBtn').addEventListener('click',()=>openModal(document.querySelector('.view.active').id==='scheduled'?'scheduled':'transaction'));
 function field(label,name,type='text',opts='',full=false,placeholder=''){const optional=/facultatif|facultative|note\s*\(|objet|motif/i.test(String(label));const control=type==='select'?`<select name="${name}">${opts}</select>`:`<input name="${name}" type="${type}" ${placeholder?`placeholder="${placeholder}"`:''} ${optional?'':'required'}>`;return `<div class="field ${full?'full':''}"><label>${label}</label>${control}</div>`}
 function editTransaction(id){

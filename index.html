@@ -189,6 +189,15 @@
 @media(max-width:600px){
   #scheduledAccountSummary{grid-template-columns:1fr!important}
 }
+/* Correctif mobile : garder l'en-tête et le contenu dans le flux normal. */
+@media(max-width:720px){
+  .main{padding:18px 16px 30px!important}
+  .top{display:flex;position:relative;align-items:center;justify-content:flex-start;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+  .page-heading{min-width:0;flex:1}
+  .topright{width:100%;display:flex;flex-wrap:wrap}
+  body.mobile-app-open .view.active{display:block!important}
+  body.mobile-menu-open .top,body.mobile-menu-open .view{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -238,7 +247,7 @@
 </section>
 <div class="top">
 <button id="mobileBackBtn" class="secondary mobile-back-btn" type="button">← Menu</button>
-<div class="page-heading"><h1 id="pageTitle">Tableau de bord</h1><div class="sub" id="pageSub">Vue d'ensemble de vos finances</div></div></div>
+<div class="page-heading"><h1 id="pageTitle">Tableau de bord</h1><div class="sub" id="pageSub">Vue d'ensemble de vos finances</div></div>
 <div class="topright"><button class="secondary" id="undoBtn" onclick="undoLastAction()" disabled title="Annuler la dernière modification">↶ Annuler</button><button class="secondary" id="exportBtn">Exporter CSV</button><button id="addBtn">＋ Ajouter</button></div>
 </div>
 <div id="dashboard" class="view active">

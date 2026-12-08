@@ -483,12 +483,21 @@ function nextScheduledDate(s){
  let d=s.lastPaidDate?advanceScheduledDate(s.lastPaidDate,s):String(s.date||'');
  if(!d)return '—';
  if(s.recurrence==='Unique')return d>=todayIso?d:'Terminée';
- let guard=0;
- while(d<todayIso&&guard++<500){
-   const next=advanceScheduledDate(d,s);
-   if(!next||next===d)break;
-   d=next;
+
+ // Une échéance récurrente non réglée reste due pour le mois courant,
+ // même si sa date est déjà passée. On ne la décale pas au mois suivant.
+ if(!s.lastPaidDate){
+   const currentMonth=todayIso.slice(0,7);
+   let guard=0;
+   while(d.slice(0,7)<currentMonth&&guard++<500){
+     const next=advanceScheduledDate(d,s);
+     if(!next||next===d)break;
+     d=next;
+   }
+   return d||'—';
  }
+
+ // Si elle a été réglée, afficher la prochaine occurrence.
  return d||'—';
 }
 function persistScheduledChanges(label){

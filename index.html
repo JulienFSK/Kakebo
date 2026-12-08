@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kakebo Finance V4</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#152c27">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <style>
@@ -22,7 +22,7 @@
   body.mobile-menu-open .mobile-home{display:block}
   body.mobile-menu-open .top,body.mobile-menu-open .view{display:none!important}
   body.mobile-app-open .mobile-home{display:none}
-  .mobile-home-brand{background:#152c27;border-radius:18px;padding:20px 16px;margin:-18px -16px 20px;text-align:center;color:#e8f1ee}
+  .mobile-home-brand{background:#152c27;border-radius:0 0 18px 18px;padding:20px 16px;margin:-18px -16px 20px;text-align:center;color:#e8f1ee}
   .mobile-home-brand .brand-logo{max-width:330px;margin:0 auto 15px;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0}
   .mobile-home-brand .kakebo-tile{border-radius:8px;font-size:clamp(15px,4vw,22px)}
   .mobile-home-brand .kakebo-tile.kanji{font-size:clamp(19px,5vw,25px)}
@@ -200,7 +200,7 @@
 }
 </style>
 </head>
-<body>
+<body class="mobile-menu-open">
 <div class="layout">
 <aside class="side">
 <div class="brand-logo" aria-label="Kakebo Finance logo">
@@ -865,6 +865,47 @@ function shareMoney(n){return (n||0).toLocaleString('fr-FR',{style:'currency',cu
 function shareEsc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 shareRender();
 </script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
+
+/* Mobile : lignes vérifiées plus compactes et lisibles, sans texte barré */
+@media(max-width:720px){
+  #transactions #allTransactions tr.txReviewedRow{
+    opacity:1!important;
+    background:#f7f9f8!important;
+    border-color:#dfe8e4!important;
+  }
+  #transactions #allTransactions tr.txReviewedRow td{
+    color:#687780!important;
+    text-decoration:none!important;
+    text-decoration-line:none!important;
+    font-size:12px!important;
+    line-height:1.25!important;
+  }
+  #transactions #allTransactions tr.txReviewedRow td:before{
+    font-size:9px!important;
+    line-height:1.15!important;
+    margin-bottom:2px!important;
+  }
+  #transactions #allTransactions tr.txReviewedRow td:nth-child(4){
+    font-size:13px!important;
+    font-weight:700!important;
+  }
+  #transactions #allTransactions tr.txReviewedRow td:nth-child(8){
+    font-size:13px!important;
+    font-weight:750!important;
+  }
+  #transactions #allTransactions tr.txReviewedRow td:nth-child(9){
+    padding-top:5px!important;
+    margin-top:1px!important;
+  }
+  #transactions #allTransactions tr.txReviewedRow td input,
+  #transactions #allTransactions tr.txReviewedRow td select{
+    text-decoration:none!important;
+    font-size:12px!important;
+    min-height:32px!important;
+    padding:5px 7px!important;
+  }
+}
+
 </body></html>
 <style>
 /* Ergonomie mobile renforcée : transactions et dettes */

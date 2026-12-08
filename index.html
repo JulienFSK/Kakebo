@@ -906,6 +906,63 @@ shareRender();
   }
 }
 
+
+<style>
+/* Correctif final : grille mobile des transactions et champ catégorie */
+@media(max-width:720px){
+  #transactions #allTransactions tr:not(.txDaySeparator){
+    display:grid!important;
+    grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;
+    grid-template-areas:'select verify' 'date category' 'label amount' 'account account' 'object object' 'actions actions'!important;
+    column-gap:10px!important;
+    row-gap:7px!important;
+    width:100%!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  #transactions #allTransactions tr:not(.txDaySeparator) td{
+    min-width:0!important;
+    max-width:100%!important;
+    width:auto!important;
+    box-sizing:border-box!important;
+  }
+  #transactions #allTransactions td:nth-child(3){grid-area:date!important;min-width:0!important;}
+  #transactions #allTransactions td:nth-child(6){
+    grid-area:category!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    min-width:0!important;
+    max-width:100%!important;
+    width:100%!important;
+    overflow:hidden!important;
+    padding-right:4px!important;
+  }
+  #transactions #allTransactions td:nth-child(6):before{
+    display:block!important;
+    margin:0 0 3px!important;
+    white-space:nowrap!important;
+  }
+  #transactions #allTransactions td:nth-child(6) select{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:5px 22px 5px 6px!important;
+    font-size:12px!important;
+    text-overflow:ellipsis!important;
+  }
+  #transactions #allTransactions td:nth-child(4){grid-area:label!important;min-width:0!important;}
+  #transactions #allTransactions td:nth-child(8){grid-area:amount!important;min-width:0!important;}
+  #transactions #allTransactions td:nth-child(5){grid-area:account!important;}
+  #transactions #allTransactions td:nth-child(7){grid-area:object!important;}
+  #transactions #allTransactions td:nth-child(9){grid-area:actions!important;}
+}
+</style>
+
 </body></html>
 <style>
 /* Ergonomie mobile renforcée : transactions et dettes */

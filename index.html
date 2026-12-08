@@ -1524,3 +1524,67 @@ shareRender();
 }
 </style>
 
+
+
+<style id="mobile-transaction-grid-hard-fix-v29">
+@media (max-width:720px){
+ #transactions #allTransactions tr:not(.txDaySeparator){
+  display:grid!important;
+  grid-template-columns:minmax(0,1.5fr) minmax(112px,1fr)!important;
+  grid-template-areas:none!important;
+  column-gap:6px!important;
+  row-gap:3px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  padding:6px 7px!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+ }
+ #transactions #allTransactions tr:not(.txDaySeparator)>td{
+  grid-area:auto!important;
+  grid-column:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  width:auto!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  padding:1px 0!important;
+ }
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(1){grid-column:1!important;grid-row:1!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(2){grid-column:2!important;grid-row:1!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(3){grid-column:1!important;grid-row:2!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(4){grid-column:1!important;grid-row:3!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(5){grid-column:1/-1!important;grid-row:4!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(6){grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:column!important;min-width:0!important;width:100%!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(7){grid-column:1!important;grid-row:5!important;min-width:0!important;width:100%!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(8){grid-column:2!important;grid-row:3!important;text-align:left!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(9):not([style*="display:none"]){grid-column:2!important;grid-row:4!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(9)[style*="display:none"]{display:none!important}
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(10){
+  grid-column:2!important;grid-row:5!important;
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;
+  align-self:end!important;gap:4px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;
+ }
+ #transactions #allTransactions tr:not(.txDaySeparator)>td:nth-child(10):before{display:none!important;content:none!important}
+ #transactions #allTransactions td:nth-child(3) input.txInlineDate,
+ #transactions #allTransactions td:nth-child(6) select,
+ #transactions #allTransactions td:nth-child(7) input{
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;height:29px!important;min-height:29px!important;
+  margin:0!important;padding:2px 5px!important;font-size:11px!important;
+ }
+ #transactions #allTransactions td:nth-child(6) select{padding-right:17px!important;font-size:10px!important}
+ #transactions #allTransactions td:nth-child(10) .txEditButton{
+  flex:0 0 29px!important;width:29px!important;min-width:29px!important;
+  height:29px!important;min-height:29px!important;padding:0!important;
+ }
+ #transactions #allTransactions td:nth-child(10) .txEditText{display:none!important}
+ #transactions #allTransactions td:nth-child(10) .txEditIcon{display:inline!important;font-size:17px!important}
+ #transactions #allTransactions td:nth-child(10) button:last-of-type{
+  flex:0 0 27px!important;width:27px!important;min-width:27px!important;
+  height:29px!important;min-height:29px!important;padding:0!important;
+ }
+}
+</style>
+

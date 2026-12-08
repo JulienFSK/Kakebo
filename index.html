@@ -1399,3 +1399,56 @@ shareRender();
 }
 </style>
 
+
+
+<style id="mobile-category-dropdown-layout-v27">
+@media(max-width:720px){
+ #transactions #allTransactions tr:not(.txDaySeparator){
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:8px!important;
+ }
+ #transactions #allTransactions td:nth-child(3){
+  grid-column:1!important;
+  grid-row:2!important;
+  min-width:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  justify-self:stretch!important;
+  overflow:hidden!important;
+ }
+ #transactions #allTransactions td:nth-child(3) input.txInlineDate{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+ }
+ #transactions #allTransactions td:nth-child(6){
+  grid-column:2!important;
+  grid-row:2!important;
+  min-width:0!important;
+  width:100%!important;
+  max-width:100%!important;
+  justify-self:stretch!important;
+  align-self:start!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+ }
+ #transactions #allTransactions td:nth-child(6) select,
+ #transactions #allTransactions td:nth-child(6) .txcat{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  height:31px!important;
+  min-height:31px!important;
+  padding:3px 20px 3px 6px!important;
+  margin:0!important;
+  font-size:11px!important;
+  text-overflow:ellipsis!important;
+ }
+}
+</style>
+

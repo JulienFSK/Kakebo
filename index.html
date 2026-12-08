@@ -974,9 +974,9 @@ shareRender();
  #transactions #allTransactions tr.txDaySeparator td{display:block!important;padding:4px 0!important;font-size:12px!important}
  #transactions #allTransactions tr:not(.txDaySeparator){
    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-   grid-template-areas:'select verify' 'date amount' 'label label' 'account category' 'object object' 'actions actions';
-   gap:4px 8px!important;width:100%!important;box-sizing:border-box!important;
-   margin:0 0 7px!important;padding:8px!important;border:1px solid #e1e7e9!important;
+   grid-template-areas:'select verify' 'date category' 'label amount' 'account account' 'object object' 'actions actions';
+   gap:8px 12px!important;width:100%!important;box-sizing:border-box!important;
+   margin:0 0 9px!important;padding:10px!important;border:1px solid #e1e7e9!important;
    border-radius:10px!important;background:#fff!important;box-shadow:none!important;
  }
  #transactions #allTransactions tr:not(.txDaySeparator) td{display:block!important;min-width:0!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important;padding:2px 0!important;border:0!important;margin:0!important;overflow-wrap:anywhere!important;line-height:1.25!important;font-size:13px!important;text-align:left!important}
@@ -999,6 +999,10 @@ shareRender();
  #transactions #allTransactions td:nth-child(1),#transactions #allTransactions td:nth-child(2){display:flex!important;align-items:center!important;gap:4px!important}
  #transactions #allTransactions td:nth-child(1) input,#transactions #allTransactions td:nth-child(2) input{width:20px!important;min-height:20px!important;margin:0!important}
  #transactions #allTransactions td:nth-child(6) select,#transactions #allTransactions td:nth-child(7) input{width:100%!important;min-width:0!important;max-width:100%!important;font-size:12px!important;padding:5px!important;min-height:34px!important}
+ #transactions #allTransactions td:nth-child(3),#transactions #allTransactions td:nth-child(6){min-width:0!important;max-width:100%!important;}
+ #transactions #allTransactions td:nth-child(6) select{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+ #transactions #allTransactions td:nth-child(4){grid-column:auto!important;}
+
  #transactions #allTransactions td:nth-child(9) button{flex:1!important;min-height:34px!important;padding:6px 8px!important;font-size:12px!important}
  #transactions #allTransactions td:nth-child(9):before{content:'Actions'!important;display:inline!important;font-size:11px!important;color:#73808b!important}
  #transactions .responsive{max-width:100%!important;overflow-x:auto!important}

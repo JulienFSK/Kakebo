@@ -373,7 +373,38 @@ function monthExpense(){return -sum(monthTx().filter(t=>t.amount<0).map(t=>t.amo
 function total(){return sum(data.accounts.map(a=>a.balance))}
 function forecast(){let now=iso(today);return total()+sum(scheduledOccurrences(now,addDays(now,365)).map(x=>x.amount))}
 function addDays(date,n){let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
-function scheduledOccurrences(from,to){let out=[];for(let s of data.scheduled){if(s.recurrence==='Unique'&&s.lastPaidDate)continue;let d=s.lastPaidDate?advanceScheduledDate(s.lastPaidDate,s):s.date,guard=0;while(d&&d<=to&&guard++<500){if(d>=from)out.push({date:d,amount:Number(s.amount),label:s.label,account:s.account||''});if(s.recurrence==='Unique')break;let next=advanceScheduledDate(d,s);if(!next||next===d)break;d=next}}return out}
+function scheduledOccurrences(from,to){
+ let out=[];
+ const fromMonth=String(from||'').slice(0,7);
+ for(const s of data.scheduled){
+  if(s.recurrence==='Unique'&&s.lastPaidDate)continue;
+  let d=s.lastPaidDate?advanceScheduledDate(s.lastPaidDate,s):String(s.date||'');
+  let guard=0;
+  // Une échéance récurrente non réglée dont la date est passée reste due
+  // pendant le mois courant : on avance seulement jusqu'au mois de départ,
+  // sans sauter l'occurrence de ce mois.
+  if(!s.lastPaidDate&&s.recurrence!=='Unique'){
+   while(d&&d.slice(0,7)<fromMonth&&guard++<500){
+    const next=advanceScheduledDate(d,s);
+    if(!next||next===d)break;
+    d=next;
+   }
+  }else if(!s.lastPaidDate&&s.recurrence==='Unique'&&d&&d<from){
+   // Une échéance unique impayée reste également visible comme en retard.
+  }
+  guard=0;
+  while(d&&d<=to&&guard++<500){
+   if(d>=from||(!s.lastPaidDate&&d.slice(0,7)===fromMonth)){
+    out.push({date:d,amount:Number(s.amount),label:s.label,account:s.account||''});
+   }
+   if(s.recurrence==='Unique')break;
+   const next=advanceScheduledDate(d,s);
+   if(!next||next===d)break;
+   d=next;
+  }
+ }
+ return out;
+}
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function categoryRows(type){return data.categories.filter(c=>c.type===type).map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--line)"><span>${esc(c.name)}</span><div style="display:flex;gap:6px"><button class="secondary" onclick="editCategory('${type}','${esc(c.name)}')">Modifier</button><button class="danger" onclick="deleteCategory('${type}','${esc(c.name)}')">Supprimer</button></div></div>`).join('')||'<div class="empty">Aucune catégorie</div>'}
 function deleteCategory(type,name){if(data.transactions.some(t=>t.category===name)){alert('Cette catégorie est utilisée par des transactions. Réaffectez-les avant de la supprimer.');return}if(confirm('Supprimer la catégorie '+name+' ?')){data.categories=data.categories.filter(c=>!(c.type===type&&c.name===name));data.budgets=data.budgets.filter(b=>b.category!==name);save()}}

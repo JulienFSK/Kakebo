@@ -1077,6 +1077,147 @@ shareRender();
 }
 </style>
 
+
+<style id="mobile-transaction-cells-fix-v25">
+@media (max-width:720px){
+  /* The pointage balance is cell 9; the action buttons are cell 10. */
+  #transactions #allTransactions tr:not(.txDaySeparator){
+    grid-template-columns:minmax(0,1.08fr) minmax(118px,.92fr)!important;
+    grid-template-areas:
+      'select verify'
+      'date category'
+      'label amount'
+      'account balance'
+      'object actions'!important;
+    gap:2px 7px!important;
+    padding:5px 7px!important;
+    margin:0 0 5px!important;
+    overflow:hidden!important;
+  }
+  /* When pointage is off, cell 9 is a hidden placeholder: remove its row slot. */
+  #transactions #allTransactions tr:not(.txDaySeparator):has(>td:nth-child(9)[style*="display:none"]){
+    grid-template-areas:
+      'select verify'
+      'date category'
+      'label amount'
+      'account account'
+      'object actions'!important;
+  }
+  #transactions #allTransactions td:nth-child(9)[style*="display:none"]{
+    display:none!important;
+  }
+  #transactions #allTransactions td:nth-child(5){grid-area:account!important}
+  #transactions #allTransactions td:nth-child(7){grid-area:object!important}
+  #transactions #allTransactions td:nth-child(8){grid-area:amount!important}
+  #transactions #allTransactions td:nth-child(9):not([style*="display:none"]){
+    grid-area:balance!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-start!important;
+    align-items:flex-end!important;
+    min-width:0!important;
+    padding:0!important;
+    margin:0!important;
+    border:0!important;
+    font-size:10px!important;
+    line-height:1.05!important;
+  }
+  #transactions #allTransactions td:nth-child(9):before{content:none!important;display:none!important}
+  #transactions #allTransactions td:nth-child(10){
+    grid-area:actions!important;
+    display:flex!important;
+    justify-content:flex-end!important;
+    align-items:flex-end!important;
+    align-self:end!important;
+    gap:4px!important;
+    min-width:0!important;
+    padding:0 0 1px 3px!important;
+    margin:0!important;
+    border:0!important;
+  }
+  #transactions #allTransactions td:nth-child(10):before{content:none!important;display:none!important}
+  #transactions #allTransactions td:nth-child(10) .txEditButton{
+    flex:0 0 31px!important;
+    width:31px!important;
+    min-width:31px!important;
+    height:29px!important;
+    min-height:29px!important;
+    padding:0!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    font-size:0!important;
+  }
+  #transactions #allTransactions td:nth-child(10) .txEditText{display:none!important}
+  #transactions #allTransactions td:nth-child(10) .txEditIcon{
+    display:inline!important;
+    font-size:18px!important;
+    line-height:1!important;
+  }
+  #transactions #allTransactions td:nth-child(10) button:last-of-type{
+    flex:0 0 29px!important;
+    width:29px!important;
+    min-width:29px!important;
+    height:29px!important;
+    min-height:29px!important;
+    padding:0!important;
+    font-size:14px!important;
+  }
+  #transactions #allTransactions td:nth-child(6){
+    min-width:0!important;
+    max-width:100%!important;
+    width:100%!important;
+    padding:0 3px 0 0!important;
+    overflow:hidden!important;
+  }
+  #transactions #allTransactions td:nth-child(6) select{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:27px!important;
+    min-height:27px!important;
+    padding:2px 16px 2px 4px!important;
+    box-sizing:border-box!important;
+    font-size:10px!important;
+  }
+  #transactions #allTransactions td:nth-child(7) input{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:27px!important;
+    min-height:27px!important;
+    padding:2px 5px!important;
+    box-sizing:border-box!important;
+    font-size:11px!important;
+  }
+  #transactions #allTransactions td:nth-child(4),
+  #transactions #allTransactions td:nth-child(5),
+  #transactions #allTransactions td:nth-child(7),
+  #transactions #allTransactions td:nth-child(8){
+    line-height:1.05!important;
+    padding-top:0!important;
+    padding-bottom:0!important;
+  }
+  #transactions #allTransactions td:before{
+    margin:0 0 1px!important;
+    font-size:8px!important;
+    line-height:1!important;
+  }
+  #transactions #allTransactions td:nth-child(3) input{
+    height:27px!important;
+    min-height:27px!important;
+    padding:2px 5px!important;
+    font-size:11px!important;
+  }
+  #transactions #allTransactions tr.txReviewedRow td{
+    font-size:10px!important;
+    line-height:1.05!important;
+  }
+  #transactions #allTransactions tr.txDaySeparator{margin:4px 0 2px!important;padding:1px 0!important}
+  #transactions #allTransactions tr.txDaySeparator td{padding:1px 0!important}
+}
+</style>
+
 </html>
 <style>
 /* Ergonomie mobile renforcée : transactions et dettes */

@@ -342,7 +342,7 @@ let undoStack=[];let undoBaseline=JSON.stringify(data);const UNDO_LIMIT=15;
 function trackUndo(label='Modification'){let current=JSON.stringify(data);if(current!==undoBaseline){undoStack.push({label, snapshot:undoBaseline});if(undoStack.length>UNDO_LIMIT)undoStack.shift();undoBaseline=current;updateUndoButton();}}
 function updateUndoButton(){let b=document.getElementById('undoBtn');if(b){b.disabled=!undoStack.length;b.title=undoStack.length?'Annuler : '+undoStack[undoStack.length-1].label:'Aucune action à annuler';}}
 function undoLastAction(){if(!undoStack.length)return;let item=undoStack.pop();try{data=JSON.parse(item.snapshot);recalculateAccountBalancesFromTransactions();undoBaseline=JSON.stringify(data);localStorage.setItem('kakebo-data',undoBaseline);render();cloudScheduleSync();updateUndoButton();cloudStatus('Action annulée : '+item.label)}catch(e){alert('Annulation impossible : '+e.message)}}
-function save(){trackUndo('Modification des données');recalculateAccountBalancesFromTransactions();localStorage.setItem('kakebo-data',JSON.stringify(data));localStorage.setItem('kakebo-local-updated-at',String(Date.now()));undoBaseline=JSON.stringify(data);render();cloudScheduleSync();updateUndoButton()}
+function save(){trackUndo('Modification des données');syncScheduledFromTransactions();recalculateAccountBalancesFromTransactions();localStorage.setItem('kakebo-data',JSON.stringify(data));localStorage.setItem('kakebo-local-updated-at',String(Date.now()));undoBaseline=JSON.stringify(data);render();cloudScheduleSync();updateUndoButton()}
 let cloudSyncTimer=null,cloudSnapshotFirst=true,cloudRemoteApply=false,cloudSyncPending=false;
 function cloudDoc(){return cloudDb.collection('users').doc(cloudUser.uid).collection('kakebo').doc('main')}
 function cloudScheduleSync(){if(!cloudUser||!cloudDb||cloudRemoteApply)return;cloudSnapshotDeferredWhileEditing=null;cloudSyncPending=true;clearTimeout(cloudSyncTimer);cloudStatus('Modification enregistrée localement · synchronisation en attente…');cloudSyncTimer=setTimeout(()=>{cloudSyncTimer=null;cloudSyncNow()},700)}
@@ -463,6 +463,34 @@ function advanceScheduledDate(base,s){
  }
  return d;
 }
+function normalizeScheduleMatch(value){
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function syncScheduledFromTransactions(){
+ if(!Array.isArray(data.scheduled)||!Array.isArray(data.transactions))return;
+ for(const schedule of data.scheduled){
+   const label=normalizeScheduleMatch(schedule.label);
+   if(!label)continue;
+   const amount=Math.abs(Number(schedule.amount)||0);
+   const matches=data.transactions.filter(tx=>{
+     if(!tx||tx.transfer||!tx.date||!tx.label)return false;
+     if(String(tx.account||'')!==String(schedule.account||''))return false;
+     if(Math.abs(Math.abs(Number(tx.amount)||0)-amount)>0.02)return false;
+     if(Math.sign(Number(tx.amount)||0)!==Math.sign(Number(schedule.amount)||0))return false;
+     if(String(tx.date)<String(schedule.date||''))return false;
+     const txLabel=normalizeScheduleMatch(tx.label);
+     return txLabel===label||txLabel.includes(label)||label.includes(txLabel);
+   }).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+   const latest=matches[0]||null;
+   if(latest){
+     schedule.lastPaidDate=latest.date;
+     schedule.lastPaidTxId=latest.id;
+   }else if(schedule.lastPaidTxId){
+     schedule.lastPaidDate='';
+     delete schedule.lastPaidTxId;
+   }
+ }
+}
 function nextScheduledDate(s){
  const todayIso=iso(today);
  if(s.recurrence==='Unique'&&s.lastPaidDate)return 'Terminée';
@@ -506,24 +534,6 @@ function refreshScheduledTable(){
  const tbody=document.getElementById('allScheduled');
  if(tbody)tbody.innerHTML=renderScheduledRows();
 }
-function updateScheduledLastPayment(id,value){
- const item=(data.scheduled||[]).find(x=>String(x.id)===String(id));
- if(!item)return;
- item.lastPaidDate=value||'';
- if(persistScheduledChanges('Modification de la date du dernier paiement'))refreshScheduledTable();
-}
-function markScheduledPaid(id){
- const item=(data.scheduled||[]).find(x=>String(x.id)===String(id));
- if(!item)return;
- const due=nextScheduledDate(item);
- if(!due||due==='—'||due==='Terminée'){
-   alert('Cette échéance n’a pas de prochaine date à valider.');
-   return;
- }
- item.lastPaidDate=due;
- if(persistScheduledChanges('Prélèvement validé : '+(item.label||'échéance')))refreshScheduledTable();
-}
-
 function renderScheduledRows(){
  const rows=[...(data.scheduled||[])];
  if(!rows.length)return '<tr><td colspan="8" class="empty">Aucune échéance</td></tr>';
@@ -544,30 +554,12 @@ function renderScheduledRows(){
    const items=groups.get(account).sort((a,b)=>String(nextScheduledDate(a)).localeCompare(String(nextScheduledDate(b)))||String(a.date).localeCompare(String(b.date)));
    const total=items.length;
    return `<tr class="schedule-account-divider"><td colspan="8" style="padding:9px 12px;background:var(--soft);border-top:2px solid var(--line);border-bottom:1px solid var(--line);font-weight:700;color:var(--text);letter-spacing:.02em"><span style="display:inline-block;width:4px;height:17px;background:var(--accent);border-radius:4px;vertical-align:middle;margin-right:9px"></span>${esc(account)}<span style="float:right;font-size:12px;font-weight:500;color:var(--muted)">${total} échéance${total>1?'s':''}</span></td></tr>`+
-   items.map(s=>`<tr><td>${esc(s.date)}</td><td><input type="date" class="scheduled-last-paid" data-schedule-id="${esc(String(s.id))}" aria-label="Dernier paiement pour ${esc(s.label)}" value="${esc(s.lastPaidDate||'')}" style="max-width:145px;padding:6px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text)"></td><td>${esc(nextScheduledDate(s))}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button type="button" class="ghost scheduled-paid-btn" data-schedule-id="${esc(String(s.id))}" title="Valider le prélèvement" aria-label="Valider le prélèvement" style="pointer-events:auto;position:relative;z-index:2">✓</button> <button type="button" class="ghost" onclick="editScheduled(${s.id})">✎</button> <button type="button" class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('');
+   items.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.lastPaidDate||"—")}</td><td>${esc(nextScheduledDate(s))}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button type="button" class="ghost" onclick="editScheduled(${s.id})">✎</button> <button type="button" class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('');
  }).join('');
 }
 
-// Gestion déléguée des échéances : fiable même après le rerendu du tableau.
-(function bindScheduledTableEvents(){
- const tbody=document.getElementById('allScheduled');
- if(!tbody || tbody.dataset.eventsBound==='1')return;
- tbody.dataset.eventsBound='1';
- tbody.addEventListener('change',function(event){
-   const input=event.target.closest('input.scheduled-last-paid');
-   if(!input)return;
-   updateScheduledLastPayment(input.dataset.scheduleId,input.value);
- });
- tbody.addEventListener('click',function(event){
-   const button=event.target.closest('button.scheduled-paid-btn');
-   if(!button)return;
-   event.preventDefault();
-   event.stopPropagation();
-   markScheduledPaid(button.dataset.scheduleId);
- });
-})();
-
 function render(){
+ syncScheduledFromTransactions();
  const openDebtHistoryIds=new Set(Array.from(document.querySelectorAll("#debtList details[open]")).map(el=>el.id));
  
  const accountForecastCards=document.getElementById('accountForecastCards');

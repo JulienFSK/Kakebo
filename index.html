@@ -268,7 +268,7 @@
 </div>
 <div class="grid two">
 <div class="card"><div class="sectionhead"><h2>Transactions récentes</h2><button class="ghost" data-nav="transactions">Tout voir →</button></div><div class="responsive"><table class="table"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th class="amount">Montant</th></tr></thead><tbody id="recent"></tbody></table></div></div>
-<div class="card"><div class="sectionhead"><h2>Répartition des dépenses par catégorie</h2><span class="small">Ce mois</span></div><div id="categoryBars" class="bars"></div></div>
+
 <div class="card"><div class="sectionhead"><h2>Prochaines échéances</h2><button class="ghost" data-nav="scheduled">Voir tout →</button></div><div class="responsive"><table class="table"><thead><tr><th>Date</th><th>Libellé</th><th>Compte</th><th class="amount">Montant</th></tr></thead><tbody id="upcoming"></tbody></table></div></div>
 </div>
 </div>
@@ -563,7 +563,7 @@ function refreshScheduledTable(){
 function renderScheduledRows(){
  const rows=[...(data.scheduled||[])];
  if(!rows.length)return '<tr><td colspan="8" class="empty">Aucune échéance</td></tr>';
- const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const normalize=v=>String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
  const accountOrder=(data.accounts||[]).map(a=>a.name);
  const groups=new Map();
  rows.forEach(item=>{
@@ -579,8 +579,19 @@ function renderScheduledRows(){
  return keys.map(account=>{
    const items=groups.get(account).sort((a,b)=>String(nextScheduledDate(a)).localeCompare(String(nextScheduledDate(b)))||String(a.date).localeCompare(String(b.date)));
    const total=items.length;
-   return `<tr class="schedule-account-divider"><td colspan="8" style="padding:9px 12px;background:var(--soft);border-top:2px solid var(--line);border-bottom:1px solid var(--line);font-weight:700;color:var(--text);letter-spacing:.02em"><span style="display:inline-block;width:4px;height:17px;background:var(--accent);border-radius:4px;vertical-align:middle;margin-right:9px"></span>${esc(account)}<span style="float:right;font-size:12px;font-weight:500;color:var(--muted)">${total} échéance${total>1?'s':''}</span></td></tr>`+
-   items.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.lastPaidDate||"—")}</td><td>${esc(nextScheduledDate(s))}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button type="button" class="ghost" onclick="editScheduled(${s.id})">✎</button> <button type="button" class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('');
+   let previousMonth=null;
+   const itemRows=items.map(s=>{
+     const due=String(nextScheduledDate(s));
+     const month=/^\\d{4}-\\d{2}-\\d{2}$/.test(due)?due.slice(0,7):'autres';
+     let divider='';
+     if(month!==previousMonth){
+       previousMonth=month;
+       const label=month==='autres'?'Autres échéances':new Date(month+'-01T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+       divider=`<tr class="schedule-month-divider"><td colspan="8" style="padding:7px 12px 7px 24px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);text-transform:capitalize"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:middle"></span>${esc(label)}</td></tr>`;
+     }
+     return divider+`<tr><td>${esc(s.date)}</td><td>${esc(s.lastPaidDate||"—")}</td><td>${esc(due)}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button type="button" class="ghost" onclick="editScheduled(${s.id})">✎</button> <button type="button" class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`;
+   }).join('');
+   return `<tr class="schedule-account-divider"><td colspan="8" style="padding:9px 12px;background:var(--soft);border-top:2px solid var(--line);border-bottom:1px solid var(--line);font-weight:700;color:var(--text);letter-spacing:.02em"><span style="display:inline-block;width:4px;height:17px;background:var(--accent);border-radius:4px;vertical-align:middle;margin-right:9px"></span>${esc(account)}<span style="float:right;font-size:12px;font-weight:500;color:var(--muted)">${total} échéance${total>1?'s':''}</span></td></tr>`+itemRows;
  }).join('');
 }
 
@@ -622,8 +633,6 @@ function render(){
  let recent=[...dashboardTx()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
  document.getElementById('recent').innerHTML=recent.map(t=>`<tr><td>${esc(formatFrenchDate(t.date))}</td><td>${esc(t.label)}</td><td><span class="pill">${esc(t.category)}</span></td><td class="amount ${t.amount>0?'pos':'neg'}">${money(t.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Aucune transaction</td></tr>';
  renderTransactions();
- document.querySelector('#categoryBars').closest('.card').querySelector('.small')?.remove();let cats={};dashboardTx().filter(t=>t.amount<0).forEach(t=>cats[t.category]=(cats[t.category]||0)+(-t.amount));let barEntries=dashboardChartFilteredEntries('bars',Object.entries(cats).sort((a,b)=>b[1]-a[1]));let max=Math.max(1,...barEntries.map(e=>e[1]));
- document.getElementById('categoryBars').innerHTML='<div style="display:flex;justify-content:flex-end;position:relative;margin-bottom:8px">'+dashboardChartControl('bars','Afficher')+'</div>'+barEntries.map(([c,v])=>`<div class="barrow"><span>${esc(c)}</span><div class="barbg"><div class="barfill" style="width:${v/max*100}%"></div></div><span class="barval">${money(v)}</span></div>`).join('')||'<div class="empty">Pas de dépenses enregistrées ce mois.</div>';
  let up=scheduledOccurrences(iso(today),addDays(iso(today),365)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
  document.getElementById('upcoming').innerHTML=up.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.label)}</td><td>${esc(s.account||'Compte non renseigné')}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Aucune échéance</td></tr>';
  renderScheduledAccountSummary();

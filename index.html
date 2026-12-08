@@ -746,7 +746,7 @@ function renderTransactions(){
  const pageCount=Math.max(1,Math.ceil(list.length/txPageSize));txPage=Math.min(txPage,pageCount-1);const pageRows=list.slice(txPage*txPageSize,(txPage+1)*txPageSize);el('txFilterCount').innerHTML=`${list.length} opération(s) affichée(s) sur ${data.transactions.length}<div class="txPager"><button class="secondary" ${txPage===0?'disabled':''} onclick="txPage=Math.max(0,txPage-1);renderTransactions()">‹ Précédent</button><span>Page ${txPage+1}/${pageCount}</span><button class="secondary" ${txPage>=pageCount-1?'disabled':''} onclick="txPage=Math.min(${pageCount-1},txPage+1);renderTransactions()">Suivant ›</button></div>`;
  const rows=pageRows.flatMap(t=>t.transfer?[{t,account:t.account,amount:-Math.abs(Number(t.amount)),suffix:' (sortie)',rowDate:t.date},{t,account:t.transferTo,amount:Math.abs(Number(t.amount)),suffix:' (entrée)',rowDate:t.transferDate||t.date}]:[{t,account:t.account,amount:Number(t.amount),suffix:'',rowDate:t.date}]).sort((a,b)=>b.rowDate.localeCompare(a.rowDate));
  const balanceMap=new Map();if(txPointageMode){let allRows=data.transactions.flatMap(t=>t.transfer?[{t,account:t.account,amount:-Math.abs(Number(t.amount)),rowDate:t.date},{t,account:t.transferTo,amount:Math.abs(Number(t.amount)),rowDate:t.transferDate||t.date}]:[{t,account:t.account,amount:Number(t.amount),rowDate:t.date}]).sort((a,b)=>a.rowDate.localeCompare(b.rowDate));let balances={};const selectedAccounts=account.length===1?account:[];selectedAccounts.forEach(ac=>balances[ac]=Number(el('txPointageStart').value||0));allRows.forEach(r=>{if(!(r.account in balances))balances[r.account]=0;balances[r.account]+=r.amount;balanceMap.set(String(r.t.id)+'|'+r.account,balances[r.account]);});}el('txBalanceHead').style.display=txPointageMode?'':'none';
- el('allTransactions').innerHTML=rows.map((r,i)=>{let t=r.t,day=r.rowDate||t.date,dateField=t.transfer&&String(r.suffix||'').includes('entrée')?'transferDate':'date',prev=i?(rows[i-1].rowDate||rows[i-1].t.date):null,separator=day!==prev;return `${separator?`<tr class="txDaySeparator"><td colspan="10"><span>${esc(formatDayHeader(day))}</span>${monthCheckHtml(day.slice(0,7))}</td></tr>`:''}<tr class="${t.reviewed?'txReviewedRow':''} ${separator?'txDayStart':''}"><td><input type="checkbox" class="txBulkCheck" value="${t.id}" ${selectedTransactionIds.has(String(t.id))?'checked':''} onchange="toggleTransactionSelection(this.value,this.checked)" aria-label="Sélectionner cette opération"></td><td style="text-align:center"><input type="checkbox" class="txReviewedCheck" ${t.reviewed?'checked':''} onchange="toggleReviewedTransaction(${t.id},this.checked)" title="Marquer comme vérifiée" aria-label="Transaction vérifiée"></td><td><input type="date" class="txInlineDate" value="${esc(day)}" aria-label="Modifier la date de la transaction" onchange="changeTransactionDate(${t.id},this.value,'${dateField}')" style="width:145px;max-width:100%;padding:6px 5px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)"></td><td>${esc(t.label||'Transfert')}${t.transfer?esc(r.suffix):''}</td><td>${esc(r.account||'')}</td><td>${t.linkedScheduleId?'<span class="pill">Paiement d’échéance</span>':t.linkedDebtId?`<select class="txcat" onchange="changeTransactionCategory(${t.id},this.value)" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:white"><option value="Mouvement de dette" selected>Mouvement de dette</option>${data.categories.filter(c=>c.type===(Number(t.amount)>=0?'income':'expense')).map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>`:`<select class="txcat" onchange="changeTransactionCategory(${t.id},this.value)" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:white">${(t.transfer?[{name:'Transfert entre comptes',type:'expense'},...data.categories.filter(c=>c.type==='expense')]:data.categories.filter(c=>c.type===(Number(t.amount)>=0?'income':'expense'))).map(c=>`<option value="${esc(c.name)}" ${c.name===t.category?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`}</td><td><input type="text" value="${esc(t.object||'')}" placeholder="Préciser l'objet…" onchange="changeTransactionObject(${t.id},this.value)" style="min-width:130px;padding:6px;border:1px solid var(--line);border-radius:8px;background:white"></td><td class="amount ${r.amount>0?'pos':'neg'}">${money(r.amount)}</td>${txPointageMode?`<td class="amount" style="font-weight:700;white-space:nowrap">${money(balanceMap.get(String(t.id)+'|'+r.account)??0)}</td>`:`<td style="display:none"></td>`}<td><button class="secondary" onclick="editTransaction(${t.id})">Modifier</button> <button class="ghost" onclick="del('transactions',${t.id})">✕</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Aucune transaction pour ces filtres</td></tr>';
+ el('allTransactions').innerHTML=rows.map((r,i)=>{let t=r.t,day=r.rowDate||t.date,dateField=t.transfer&&String(r.suffix||'').includes('entrée')?'transferDate':'date',prev=i?(rows[i-1].rowDate||rows[i-1].t.date):null,separator=day!==prev;return `${separator?`<tr class="txDaySeparator"><td colspan="10"><span>${esc(formatDayHeader(day))}</span>${monthCheckHtml(day.slice(0,7))}</td></tr>`:''}<tr class="${t.reviewed?'txReviewedRow':''} ${separator?'txDayStart':''}"><td><input type="checkbox" class="txBulkCheck" value="${t.id}" ${selectedTransactionIds.has(String(t.id))?'checked':''} onchange="toggleTransactionSelection(this.value,this.checked)" aria-label="Sélectionner cette opération"></td><td style="text-align:center"><input type="checkbox" class="txReviewedCheck" ${t.reviewed?'checked':''} onchange="toggleReviewedTransaction(${t.id},this.checked)" title="Marquer comme vérifiée" aria-label="Transaction vérifiée"></td><td><input type="date" class="txInlineDate" value="${esc(day)}" aria-label="Modifier la date de la transaction" onchange="changeTransactionDate(${t.id},this.value,'${dateField}')" style="width:145px;max-width:100%;padding:6px 5px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)"></td><td>${esc(t.label||'Transfert')}${t.transfer?esc(r.suffix):''}</td><td>${esc(r.account||'')}</td><td>${t.linkedScheduleId?'<span class="pill">Paiement d’échéance</span>':t.linkedDebtId?`<select class="txcat" onchange="changeTransactionCategory(${t.id},this.value)" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:white"><option value="Mouvement de dette" selected>Mouvement de dette</option>${data.categories.filter(c=>c.type===(Number(t.amount)>=0?'income':'expense')).map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('')}</select>`:`<select class="txcat" onchange="changeTransactionCategory(${t.id},this.value)" style="padding:6px;border:1px solid var(--line);border-radius:8px;background:white">${(t.transfer?[{name:'Transfert entre comptes',type:'expense'},...data.categories.filter(c=>c.type==='expense')]:data.categories.filter(c=>c.type===(Number(t.amount)>=0?'income':'expense'))).map(c=>`<option value="${esc(c.name)}" ${c.name===t.category?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`}</td><td><input type="text" value="${esc(t.object||'')}" placeholder="Préciser l'objet…" onchange="changeTransactionObject(${t.id},this.value)" style="min-width:130px;padding:6px;border:1px solid var(--line);border-radius:8px;background:white"></td><td class="amount ${r.amount>0?'pos':'neg'}">${money(r.amount)}</td>${txPointageMode?`<td class="amount" style="font-weight:700;white-space:nowrap">${money(balanceMap.get(String(t.id)+'|'+r.account)??0)}</td>`:`<td style="display:none"></td>`}<td><button class="secondary txEditButton" onclick="editTransaction(${t.id})" aria-label="Modifier" title="Modifier"><span class="txEditText">Modifier</span><span class="txEditIcon" aria-hidden="true">✎</span></button> <button class="ghost" onclick="del('transactions',${t.id})">✕</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Aucune transaction pour ces filtres</td></tr>';
 }
 function clearTransactionFilters(){document.querySelectorAll('.txFilterPanel.open').forEach(p=>p.classList.remove('open'));['txSearch','txFrom','txTo','txMinAmount','txMaxAmount'].forEach(id=>{let e=document.getElementById(id);if(e)e.value=''});let objf=document.getElementById('txObjectFilter');if(objf){[...objf.options].forEach(o=>o.selected=false);[...objf.options].slice(1).forEach(o=>o.selected=true);}document.querySelectorAll('.txObjectCheck').forEach(c=>c.checked=true);if(document.getElementById('txObjectAll'))document.getElementById('txObjectAll').checked=true;if(document.getElementById('txObjectToggle'))document.getElementById('txObjectToggle').textContent='Tous les objets ▾';let acct=document.getElementById('txAccount');if(acct)[...acct.options].forEach(o=>o.selected=false);document.querySelectorAll('.txAccountCheck').forEach(c=>c.checked=false);if(document.getElementById('txAccountAll'))document.getElementById('txAccountAll').checked=false;if(document.getElementById('txAccountToggle'))document.getElementById('txAccountToggle').textContent='Tous les comptes ▾';let cat=document.getElementById('txCategory');if(cat)[...cat.options].forEach(o=>o.selected=false);let ty=document.getElementById('txType');if(ty)[...ty.options].forEach(o=>o.selected=false);document.querySelectorAll('.txTypeCheck').forEach(c=>c.checked=false);if(document.getElementById('txTypeAll'))document.getElementById('txTypeAll').checked=false;if(document.getElementById('txTypeToggle'))document.getElementById('txTypeToggle').textContent='Tous les types ▾';txObjectSelection=null;renderTransactions()}
 function changeTransactionCategory(id,newCategory){let t=data.transactions.find(x=>String(x.id)===String(id));if(!t)return;if(t.linkedDebtId){if(newCategory==='Mouvement de dette'){t.category=newCategory;save();return;}let valid=data.categories.some(c=>c.type===(Number(t.amount)>=0?'income':'expense')&&c.name===newCategory);if(!valid)return;undoLinkedDebtTx(t);delete t.linkedDebtId;t.category=newCategory;save();return;}let valid=t.transfer?(newCategory==='Transfert entre comptes'||data.categories.some(c=>c.type==='expense'&&c.name===newCategory)):data.categories.some(c=>c.type===(Number(t.amount)>=0?'income':'expense')&&c.name===newCategory);if(!valid)return;t.category=newCategory;if(t.transfer){t.transfer=true;t.amount=-Math.abs(Number(t.amount)||0);}save()}
@@ -1014,7 +1014,70 @@ shareRender();
 }
 </style>
 
-</body></html>
+</body>
+<style id="mobile-transaction-layout-v24">
+.txEditIcon{display:none}
+@media(max-width:720px){
+ #transactions #allTransactions tr:not(.txDaySeparator){
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:'select verify' 'date category' 'label amount' 'account account' 'object actions'!important;
+  gap:2px 7px!important;padding:5px 7px!important;margin-bottom:5px!important;
+ }
+ #transactions #allTransactions tr:not(.txDaySeparator) td{
+  padding:0!important;margin:0!important;line-height:1.05!important;font-size:11px!important;
+ }
+ #transactions #allTransactions td:before{font-size:8px!important;line-height:1!important;margin:0 0 1px!important}
+ #transactions #allTransactions td:nth-child(3){grid-area:date!important}
+ #transactions #allTransactions td:nth-child(4){grid-area:label!important;font-size:11px!important;padding:0!important}
+ #transactions #allTransactions td:nth-child(5){grid-area:account!important}
+ #transactions #allTransactions td:nth-child(6){
+  grid-area:category!important;display:flex!important;flex-direction:column!important;
+  min-width:0!important;width:100%!important;max-width:100%!important;
+  overflow:hidden!important;padding:0 2px 0 0!important;box-sizing:border-box!important
+ }
+ #transactions #allTransactions td:nth-child(6) select{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:27px!important;min-height:27px!important;padding:2px 15px 2px 4px!important;
+  box-sizing:border-box!important;font-size:10px!important
+ }
+ #transactions #allTransactions td:nth-child(7){
+  grid-area:object!important;min-width:0!important;max-width:100%!important;
+  width:100%!important;overflow:hidden!important
+ }
+ #transactions #allTransactions td:nth-child(7) input{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:27px!important;min-height:27px!important;padding:2px 5px!important;
+  box-sizing:border-box!important;font-size:11px!important
+ }
+ #transactions #allTransactions td:nth-child(8){grid-area:amount!important;font-size:11px!important}
+ #transactions #allTransactions td:nth-child(9){
+  grid-area:actions!important;display:flex!important;justify-content:flex-end!important;
+  align-items:center!important;gap:4px!important;border:0!important;padding:0 0 0 3px!important;
+  margin:0!important;min-width:36px!important
+ }
+ #transactions #allTransactions td:nth-child(9):before{display:none!important;content:none!important}
+ #transactions #allTransactions td:nth-child(9) .txEditButton{
+  flex:0 0 31px!important;width:31px!important;min-width:31px!important;
+  height:29px!important;min-height:29px!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important
+ }
+ #transactions #allTransactions td:nth-child(9) .txEditText{display:none!important}
+ #transactions #allTransactions td:nth-child(9) .txEditIcon{
+  display:inline!important;font-size:18px!important;line-height:1!important
+ }
+ #transactions #allTransactions td:nth-child(9) button:last-of-type{
+  flex:0 0 29px!important;width:29px!important;min-width:29px!important;
+  height:29px!important;min-height:29px!important;padding:0!important
+ }
+ #transactions #allTransactions tr.txReviewedRow td{font-size:10px!important;line-height:1.05!important}
+ #transactions #allTransactions tr.txReviewedRow td:nth-child(4),
+ #transactions #allTransactions tr.txReviewedRow td:nth-child(8){font-size:11px!important}
+ #transactions #allTransactions tr.txDaySeparator{margin:4px 0 2px!important;padding:1px 0!important}
+ #transactions #allTransactions tr.txDaySeparator td{padding:1px 0!important}
+}
+</style>
+
+</html>
 <style>
 /* Ergonomie mobile renforcée : transactions et dettes */
 @media(max-width:720px){

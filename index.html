@@ -1129,3 +1129,14 @@ shareRender();
 
 
 
+
+
+<style id="mobile-transaction-column-ratio-v32">
+@media(max-width:720px){
+  /* Keep the existing card layout and simply move the right column inward. */
+  #transactions #allTransactions tr:not(.txDaySeparator){
+    grid-template-columns:minmax(0,44fr) minmax(0,56fr)!important;
+  }
+}
+</style>
+

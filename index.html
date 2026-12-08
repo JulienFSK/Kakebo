@@ -352,7 +352,7 @@ function cloudStable(v){return JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!
 function cloudIsEditing(){let a=document.activeElement;return !!a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!['checkbox','radio','button','submit','file'].includes(a.type)))}
 function cloudFlushDeferred(){let modal=document.getElementById('modalBack');if(!cloudSnapshotDeferredWhileEditing||cloudIsEditing()||(modal&&modal.classList.contains('open')))return;let pending=cloudSnapshotDeferredWhileEditing;cloudSnapshotDeferredWhileEditing=null;if(!cloudSyncPending)cloudApplySnapshot(pending)}
 document.addEventListener('focusout',()=>setTimeout(cloudFlushDeferred,300));
-function cloudApplySnapshot(obj){const modal=document.getElementById('modalBack');if(cloudIsEditing()||(modal&&modal.classList.contains('open'))){cloudSnapshotDeferredWhileEditing=obj;cloudStatus('Mise à jour cloud différée pendant la saisie pour éviter de perdre le texte.');return}cloudRemoteApply=true;try{if(obj.data){data=obj.data;recalculateAccountBalancesFromTransactions();localStorage.setItem('kakebo-data',JSON.stringify(data))}if(obj.shareCharges){shareState=obj.shareCharges;localStorage.setItem('kakebo-share-charges',JSON.stringify(shareState))}render();shareRender();undoBaseline=JSON.stringify(data);undoStack=[];updateUndoButton()}finally{cloudRemoteApply=false}}
+function cloudApplySnapshot(obj){const modal=document.getElementById('modalBack');if(cloudIsEditing()||(modal&&modal.classList.contains('open'))){cloudSnapshotDeferredWhileEditing=obj;cloudStatus('Mise à jour cloud différée pendant la saisie pour éviter de perdre le texte.');return}const localEdited=Math.max(Number(localStorage.getItem('kakebo-local-updated-at')||0),Number(localStorage.getItem('kakebo-schedule-local-updated-at')||0));const remoteEdited=obj&&obj.updatedAt&&typeof obj.updatedAt.toMillis==='function'?obj.updatedAt.toMillis():0;if(localEdited>remoteEdited){cloudStatus('Modification locale plus récente : ancienne sauvegarde cloud ignorée.');return}cloudRemoteApply=true;try{if(obj.data){data=obj.data;recalculateAccountBalancesFromTransactions();localStorage.setItem('kakebo-data',JSON.stringify(data))}if(obj.shareCharges){shareState=obj.shareCharges;localStorage.setItem('kakebo-share-charges',JSON.stringify(shareState))}render();shareRender();undoBaseline=JSON.stringify(data);undoStack=[];updateUndoButton()}finally{cloudRemoteApply=false}}
 function cloudAttachSync(u){if(cloudUnsub){cloudUnsub();cloudUnsub=null}cloudUser=u||null;if(!u){cloudStatus('Cloud déconnecté · données conservées sur cet appareil.');return}cloudSnapshotFirst=true;cloudStatus('Connexion au cloud · récupération des données…');cloudUnsub=cloudDoc().onSnapshot(async snap=>{if(cloudSnapshotFirst){cloudSnapshotFirst=false;if(snap.exists&&snap.data()?.data){const remote=snap.data();const localEdited=Number(localStorage.getItem('kakebo-local-updated-at')||0);const remoteEdited=remote.updatedAt&&typeof remote.updatedAt.toMillis==='function'?remote.updatedAt.toMillis():0;if(localEdited>remoteEdited){cloudStatus('☁️ Mise à jour locale plus récente · envoi vers le cloud…');cloudSyncNow()}else{cloudApplySnapshot(remote);cloudStatus('☁️ Données récupérées · '+u.email)}}else{cloudStatus('Compte cloud initialisé avec les données de cet appareil.');cloudSyncNow()}return}if(snap.exists&&snap.data()?.data&&!cloudRemoteApply&&!cloudSyncPending&&!cloudSyncTimer){let remote=snap.data();if(cloudStable(remote.data)!==cloudStable(data)||(remote.shareCharges&&cloudStable(remote.shareCharges)!==cloudStable(shareState))){cloudStatus('☁️ Mise à jour reçue · '+new Date().toLocaleTimeString('fr-FR'));cloudApplySnapshot(remote)}else{cloudSnapshotDeferredWhileEditing=null}}},e=>cloudStatus('Erreur de synchronisation cloud · '+(e.message||e)))}
 function cloudConfigure(){try{let cfg=JSON.parse(document.getElementById('firebaseConfig').value);localStorage.setItem('kakebo-firebase-config',JSON.stringify(cfg));if(!window.firebase){cloudStatus('Firebase SDK non chargé : vérifiez la connexion Internet.');return}cloudApp=window.firebase.apps.length?window.firebase.app():window.firebase.initializeApp(cfg);cloudAuth=cloudApp.auth();cloudDb=cloudApp.firestore();if(!cloudAuth.__kakeboListener){cloudAuth.__kakeboListener=true;cloudAuth.onAuthStateChanged(u=>cloudAttachSync(u||null))}cloudStatus('Firebase prêt · connectez-vous ou créez votre compte.')}catch(e){cloudStatus('Configuration invalide. Vérifiez le JSON Firebase.')}}
 const KAKEBO_FIREBASE_CONFIG={apiKey:"AIzaSyAxCgdBSL3bVkD57hhN7xm9_hiqXx_3vwY",authDomain:"kakebofin.firebaseapp.com",projectId:"kakebofin",storageBucket:"kakebofin.firebasestorage.app",messagingSenderId:"134257937637",appId:"1:134257937637:web:14376fe78147dc2f8e980c"};
@@ -479,12 +479,18 @@ function nextScheduledDate(s){
 }
 function persistScheduledChanges(label){
  trackUndo(label||'Mise à jour d’une échéance');
- recalculateAccountBalancesFromTransactions();
+ // Sauvegarder immédiatement la totalité des données, avant toute actualisation visuelle.
  const snapshot=JSON.stringify(data);
- localStorage.setItem('kakebo-data',snapshot);
- localStorage.setItem('kakebo-local-updated-at',String(Date.now()));
+ const stamp=Date.now();
+ try{
+   localStorage.setItem('kakebo-data',snapshot);
+   localStorage.setItem('kakebo-local-updated-at',String(stamp));
+   localStorage.setItem('kakebo-schedule-local-updated-at',String(stamp));
+ }catch(e){
+   alert('Impossible d’enregistrer cette échéance sur cet appareil : '+(e.message||e));
+   return false;
+ }
  undoBaseline=snapshot;
- // Synchronisation immédiate : évite qu'une ancienne copie cloud remplace la saisie au prochain lancement.
  if(cloudUser&&cloudDb){
    cloudSyncPending=true;
    clearTimeout(cloudSyncTimer);
@@ -494,26 +500,28 @@ function persistScheduledChanges(label){
    cloudScheduleSync();
  }
  updateUndoButton();
+ return true;
 }
 function refreshScheduledTable(){
  const tbody=document.getElementById('allScheduled');
  if(tbody)tbody.innerHTML=renderScheduledRows();
 }
 function updateScheduledLastPayment(id,value){
- const item=data.scheduled.find(x=>String(x.id)===String(id));
+ const item=(data.scheduled||[]).find(x=>String(x.id)===String(id));
  if(!item)return;
  item.lastPaidDate=value||'';
- persistScheduledChanges('Modification de la date du dernier paiement');
- refreshScheduledTable();
+ if(persistScheduledChanges('Modification de la date du dernier paiement'))refreshScheduledTable();
 }
 function markScheduledPaid(id){
- const item=data.scheduled.find(x=>String(x.id)===String(id));
+ const item=(data.scheduled||[]).find(x=>String(x.id)===String(id));
  if(!item)return;
  const due=nextScheduledDate(item);
- if(!due||due==='—'||due==='Terminée'){alert('Cette échéance n’a pas de prochaine date à valider.');return}
+ if(!due||due==='—'||due==='Terminée'){
+   alert('Cette échéance n’a pas de prochaine date à valider.');
+   return;
+ }
  item.lastPaidDate=due;
- persistScheduledChanges('Prélèvement validé : '+(item.label||'échéance'));
- refreshScheduledTable();
+ if(persistScheduledChanges('Prélèvement validé : '+(item.label||'échéance')))refreshScheduledTable();
 }
 
 function renderScheduledRows(){
@@ -536,7 +544,7 @@ function renderScheduledRows(){
    const items=groups.get(account).sort((a,b)=>String(nextScheduledDate(a)).localeCompare(String(nextScheduledDate(b)))||String(a.date).localeCompare(String(b.date)));
    const total=items.length;
    return `<tr class="schedule-account-divider"><td colspan="8" style="padding:9px 12px;background:var(--soft);border-top:2px solid var(--line);border-bottom:1px solid var(--line);font-weight:700;color:var(--text);letter-spacing:.02em"><span style="display:inline-block;width:4px;height:17px;background:var(--accent);border-radius:4px;vertical-align:middle;margin-right:9px"></span>${esc(account)}<span style="float:right;font-size:12px;font-weight:500;color:var(--muted)">${total} échéance${total>1?'s':''}</span></td></tr>`+
-   items.map(s=>`<tr><td>${esc(s.date)}</td><td><input type="date" aria-label="Dernier paiement pour ${esc(s.label)}" value="${esc(s.lastPaidDate||'')}" onchange="updateScheduledLastPayment(${JSON.stringify(String(s.id))},this.value)" style="max-width:145px;padding:6px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text)"></td><td>${esc(nextScheduledDate(s))}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button class="ghost" title="Valider le prélèvement" aria-label="Valider le prélèvement" onclick="markScheduledPaid(${JSON.stringify(String(s.id))})">✓</button> <button class="ghost" onclick="editScheduled(${s.id})">✎</button> <button class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('');
+   items.map(s=>`<tr><td>${esc(s.date)}</td><td><input type="date" aria-label="Dernier paiement pour ${esc(s.label)}" value="${esc(s.lastPaidDate||'')}" oninput="updateScheduledLastPayment(${JSON.stringify(String(s.id))},this.value)" style="max-width:145px;padding:6px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text)"></td><td>${esc(nextScheduledDate(s))}</td><td>${esc(s.label)}</td><td><span class="pill">${esc(s.recurrence==='Tous les X jours'?'Tous les '+s.recurrenceDays+' jours':s.recurrence)}</span></td><td>${esc(s.account)}</td><td class="amount ${s.amount>0?'pos':'neg'}">${money(s.amount)}</td><td><button class="ghost" title="Valider le prélèvement" aria-label="Valider le prélèvement" onclick="markScheduledPaid(${JSON.stringify(String(s.id))})">✓</button> <button class="ghost" onclick="editScheduled(${s.id})">✎</button> <button class="ghost" onclick="del('scheduled',${s.id})">✕</button></td></tr>`).join('');
  }).join('');
 }
 

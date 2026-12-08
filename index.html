@@ -1332,3 +1332,70 @@ shareRender();
  .txPager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;} .txPager button{padding:7px 10px;font-size:12px;min-height:34px;} .txPager span{font-size:12px;font-weight:650;white-space:nowrap;}
 }
 </style>
+
+
+<style id="mobile-transaction-spacing-final-v26">
+@media(max-width:720px){
+ #transactions #allTransactions tr:not(.txDaySeparator){
+  display:grid!important;
+  grid-template-columns:minmax(0,58%) minmax(0,42%)!important;
+  grid-template-areas:'select verify' 'date category' 'label amount' 'account balance' 'object actions'!important;
+  column-gap:4px!important;
+  row-gap:2px!important;
+  padding:5px 7px!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+ }
+ #transactions #allTransactions td:nth-child(1){grid-area:select!important}
+ #transactions #allTransactions td:nth-child(2){grid-area:verify!important}
+ #transactions #allTransactions td:nth-child(3){grid-area:date!important;min-width:0!important;max-width:100%!important}
+ #transactions #allTransactions td:nth-child(4){grid-area:label!important;min-width:0!important;max-width:100%!important}
+ #transactions #allTransactions td:nth-child(5){grid-area:account!important;min-width:0!important;max-width:100%!important}
+ #transactions #allTransactions td:nth-child(6){
+  grid-area:category!important;display:flex!important;flex-direction:column!important;
+  min-width:0!important;max-width:100%!important;width:100%!important;
+  box-sizing:border-box!important;overflow:hidden!important;padding:0 3px 0 0!important;
+  justify-self:stretch!important;
+ }
+ #transactions #allTransactions td:nth-child(7){grid-area:object!important;min-width:0!important;max-width:100%!important}
+ #transactions #allTransactions td:nth-child(8){grid-area:amount!important;min-width:0!important;max-width:100%!important;text-align:left!important}
+ #transactions #allTransactions td:nth-child(9):not([style*="display:none"]){grid-area:balance!important;min-width:0!important;max-width:100%!important}
+ #transactions #allTransactions td:nth-child(10){grid-area:actions!important;min-width:0!important;max-width:100%!important}
+ #transactions #allTransactions td:nth-child(3) input{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  height:29px!important;min-height:29px!important;box-sizing:border-box!important;padding:2px 4px!important;
+  font-size:11px!important;
+ }
+ #transactions #allTransactions td:nth-child(6) select{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  height:27px!important;min-height:27px!important;box-sizing:border-box!important;
+  padding:2px 15px 2px 4px!important;font-size:10px!important;
+ }
+ #transactions #allTransactions td:nth-child(10){
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;
+  align-self:end!important;gap:4px!important;padding:0 1px 0 2px!important;
+  margin:0!important;border:0!important;
+ }
+ #transactions #allTransactions td:nth-child(10):before{display:none!important;content:none!important}
+ #transactions #allTransactions td:nth-child(10) .txEditButton{
+  flex:0 0 30px!important;width:30px!important;min-width:30px!important;
+  height:29px!important;min-height:29px!important;padding:0!important;
+ }
+ #transactions #allTransactions td:nth-child(10) .txEditText{display:none!important}
+ #transactions #allTransactions td:nth-child(10) .txEditIcon{display:inline!important;font-size:18px!important}
+ #transactions #allTransactions td:nth-child(10) button:last-of-type{
+  flex:0 0 28px!important;width:28px!important;min-width:28px!important;
+  height:29px!important;min-height:29px!important;padding:0!important;
+ }
+ #transactions #allTransactions td:nth-child(7) input{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:29px!important;min-height:29px!important;box-sizing:border-box!important;
+  padding:2px 5px!important;font-size:11px!important;
+ }
+ #transactions #allTransactions td{line-height:1.05!important;padding-top:0!important;padding-bottom:0!important}
+ #transactions #allTransactions td:before{font-size:8px!important;line-height:1!important;margin:0 0 1px!important}
+}
+</style>
+

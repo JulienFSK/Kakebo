@@ -332,9 +332,17 @@ function cloudStatus(msg){let el=document.getElementById('cloudStatus');if(el)el
 function parseBalance(v){let s=String(v??'').replace(/[\s€]/g,'').replace(/−/g,'-').replace(',','.');return s===''?NaN:Number(s)}
 function recalculateAccountBalancesFromTransactions(){
  const totals=new Map(data.accounts.map(a=>[a.name,0]));
+ const todayISO=iso(today);
  for(const t of data.transactions||[]){
-  if(t.transfer){const v=Math.abs(Number(t.amount)||0);if(totals.has(t.account))totals.set(t.account,totals.get(t.account)-v);if(totals.has(t.transferTo))totals.set(t.transferTo,totals.get(t.transferTo)+v);}
-  else if(totals.has(t.account))totals.set(t.account,totals.get(t.account)+(Number(t.amount)||0));
+  if(t.transfer){
+   const v=Math.abs(Number(t.amount)||0);
+   const debitDate=String(t.date||'');
+   const creditDate=String(t.transferDate||t.date||'');
+   if(debitDate<=todayISO&&totals.has(t.account))totals.set(t.account,totals.get(t.account)-v);
+   if(creditDate<=todayISO&&totals.has(t.transferTo))totals.set(t.transferTo,totals.get(t.transferTo)+v);
+  }else if(String(t.date||'')<=todayISO&&totals.has(t.account)){
+   totals.set(t.account,totals.get(t.account)+(Number(t.amount)||0));
+  }
  }
  data.accounts.forEach(a=>{a.balance=Number(((Number(a.initialBalance)||0)+(totals.get(a.name)||0)).toFixed(2));});
 }
@@ -595,6 +603,23 @@ function renderScheduledRows(){
  }).join('');
 }
 
+function forecastMovementsForAccount(accountName,fromDate,toDate){
+ const futureTransactions=(data.transactions||[]).reduce((total,t)=>{
+  if(t.transfer){
+   const value=Math.abs(Number(t.amount)||0);
+   const debitDate=String(t.date||'');
+   const creditDate=String(t.transferDate||t.date||'');
+   if(t.account===accountName&&debitDate>fromDate&&debitDate<=toDate)total-=value;
+   if(t.transferTo===accountName&&creditDate>fromDate&&creditDate<=toDate)total+=value;
+  }else if(t.account===accountName){
+   const date=String(t.date||'');
+   if(date>fromDate&&date<=toDate)total+=Number(t.amount)||0;
+  }
+  return total;
+ },0);
+ const scheduled=sum(scheduledOccurrences(fromDate,toDate).filter(x=>x.account===accountName).map(x=>Number(x.amount)||0));
+ return futureTransactions+scheduled;
+}
 function render(){
  syncScheduledFromTransactions();
  const openDebtHistoryIds=new Set(Array.from(document.querySelectorAll("#debtList details[open]")).map(el=>el.id));
@@ -620,13 +645,13 @@ function render(){
      for(let day=addDays(iso(today),7);day<monthEndISO;day=addDays(day,7))forecastDays.push(day);
      if(forecastDays[forecastDays.length-1]!==monthEndISO)forecastDays.push(monthEndISO);
      const points=forecastDays.map(day=>{
-       const movement=sum(scheduledOccurrences(iso(today),day).filter(x=>x.account===a.name).map(x=>Number(x.amount)||0));
+       const movement=forecastMovementsForAccount(a.name,iso(today),day);
        return {day,balance:startBalance+movement};
      });
      const low=Math.min(0,...points.map(x=>x.balance));
      const high=Math.max(1,...points.map(x=>x.balance));
      const bars=points.map((p,i)=>`<div class="fbar"><strong>${money(p.balance)}</strong><div class="bar" style="height:${Math.max(4,(p.balance-low)/(high-low||1)*70+10)}px"></div><span>${i===0?'Aujourd.':p.day.slice(8,10)+'/'+p.day.slice(5,7)}</span></div>`).join('');
-     const monthNet=sum(scheduledOccurrences(iso(today),monthEndISO).filter(x=>x.account===a.name).map(x=>Number(x.amount)||0));
+     const monthNet=forecastMovementsForAccount(a.name,iso(today),monthEndISO);
      return `<div class="card"><div class="sectionhead"><div><div class="statlabel">${esc(a.kind||'Compte')}</div><h3 style="margin:3px 0">${esc(a.name)}</h3></div></div><div class="statlabel">Solde actuel</div><div class="statvalue">${money(startBalance)}</div><div class="small" style="margin-top:12px">Évolution prévisionnelle jusqu'à la fin du mois</div><div class="forecast">${bars}</div><div class="sectionhead" style="margin-top:12px"><span class="small">Mouvements nets restants ce mois</span><strong class="amount ${monthNet>=0?'pos':'neg'}">${money(monthNet)}</strong></div><div class="sectionhead"><span class="small">Solde prévisionnel au ${monthEndISO.slice(8,10)}/${monthEndISO.slice(5,7)}</span><strong class="amount">${money(startBalance+monthNet)}</strong></div></div>`;
    }).join('')||'<div class="empty">Aucun compte à afficher.</div>';
  }document.getElementById('dashboardDebtTotal').textContent=money(sum(data.debts.map(d=>Number(d.remaining||0))));const fraisGagnes=sum(dashboardTx().filter(t=>t.category==='Note de frais'&&Number(t.amount)>0&&!t.transfer).map(t=>Number(t.amount)));const travailDepenses=sum(dashboardTx().filter(t=>t.category==='Travail'&&Number(t.amount)<0&&!t.transfer).map(t=>Math.abs(Number(t.amount))));const netFraisTravail=fraisGagnes-travailDepenses;const netEl=document.getElementById('expenseReimbursementNet');if(netEl){netEl.textContent=money(netFraisTravail);netEl.className='statvalue '+(netFraisTravail>=0?'pos':'neg')}renderDonut('expenseDonut','expense');renderDonut('incomeDonut','income');

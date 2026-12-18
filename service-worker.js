@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kakebo-v4-pwa-3';
+const CACHE_NAME = 'kakebo-v4-pwa-4';
 const CORE = ['./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
